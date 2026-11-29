@@ -1,0 +1,123 @@
+/* ============================================================================
+   assets/css/background.css — DEKORATİF ARKA PLAN
+   ----------------------------------------------------------------------------
+   Sayfanın arkasında duran katmanlar:
+     • .bg__contour : harita eş yükselti (contour) çizgileri — "keşif" motifi
+     • .bg__sun     : ufukta alçak bir güneş/ışık lekesi
+     • .bg__grid    : çok ince ızgara (üstten aşağı kaybolur)
+     • .bg__noise   : film greni; düz renklerin plastik görünmesini engeller
+
+   Hepsi `position: fixed` ve `pointer-events: none` olduğu için içerikle
+   etkileşime girmez, sadece atmosferi kurar. Eski bulanık "blob" lekeleri
+   bilinçli olarak kaldırıldı: jenerik görünümün başlıca sebebiydiler.
+   Katmanlar tema değişkenlerini (--accent, --bg) kullandığı için iki temada
+   da aynı kodla çalışır; yalnızca opaklık/renk yoğunluğu altta ayrı ayarlanır.
+   ============================================================================ */
+
+.bg {
+    position: fixed; /* sayfayla birlikte kaymaz, daima arkada kalır */
+    inset: 0; /* dört kenarı da kaplar, boşluk bırakmaz */
+    z-index: -1; /* tüm içeriğin arkasına iter; stacking context gerekmez */
+    overflow: hidden; /* taşan kontur/güneş katmanları yatay scroll açmasın */
+    background: var(--bg); /* tema zemin rengi: katmanlar bunun üstüne biner */
+    pointer-events: none; /* fare/tıklama olaylarını alttaki içeriğe geçirir */
+}
+
+/* Eş yükselti çizgileri: iki farklı merkezden yayılan halkalar.
+   Maskeyle sağ üst ve sol alta doğru yumuşakça kaybolur. Merkezler sayfanın
+   iki zıt köşesine kondu ki desen simetrik "duvar kağıdı" gibi durmasın. */
+.bg__contour {
+    position: absolute; /* .bg'ye göre konumlanır */
+    inset: -12%; /* negatif inset: desenin kenarları kesilmesin, halkalar taşsın */
+    background-image: /* iki odaktan yayılan halka deseni */
+        repeating-radial-gradient( /* ana odak: sağ üst */
+            circle at 82% 6%, /* sağ üst odak: ana keşif noktası */
+            transparent 0 40px, /* 40px'e kadar boşluk bırakır */
+            color-mix(in srgb, var(--accent) 13%, transparent) 40px 41px /* 1px'lik sıcak çizgi */
+        ),
+        repeating-radial-gradient( /* ikincil odak: sol alt */
+            circle at 6% 88%, /* sol alt odak: ikinci, daha soğuk merkez */
+            transparent 0 52px, /* daha geniş aralık = daha seyrek halka */
+            color-mix(in srgb, var(--accent-3) 11%, transparent) 52px 53px /* yeşilimsi ince çizgi */
+        );
+    mask-image: radial-gradient(ellipse 70% 60% at 72% 12%, #000 8%, transparent 72%),
+        radial-gradient(ellipse 60% 50% at 8% 92%, #000 5%, transparent 70%); /* çizgileri sadece iki odak çevresinde görünür tutar */
+    mask-composite: add; /* iki maskeyi birleştirir: her iki odak da görünür kalır */
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 72% 12%, #000 8%, transparent 72%),
+        radial-gradient(ellipse 60% 50% at 8% 92%, #000 5%, transparent 70%); /* Safari için standart maskenin öneki */
+    -webkit-mask-composite: source-over; /* Safari'deki karşılığı "add" davranışı */
+    opacity: 0.75; /* desen metni bastırmasın diye hafif geri çekilir */
+}
+
+/* Ufukta alçak güneş: tek, sıcak bir ışık kaynağı */
+.bg__sun {
+    position: absolute; /* .bg içinde serbest konum */
+    top: -190px; /* sayfa dışına taşar: sadece alt yayı görünür, "ufuk" hissi */
+    right: -130px; /* sağdan taşar, ışık kaynağı kadraj dışında kalır */
+    width: min(52vw, 660px); /* ekranla ölçeklenir ama dev ekranda büyümeyi sınırlar */
+    aspect-ratio: 1; /* daire için yükseklik = genişlik */
+    border-radius: 50%; /* ışık lekesini yuvarlak tutar */
+    background: radial-gradient( /* üç duraklı sıcak ışık gradyanı */
+        circle,
+        color-mix(in srgb, var(--accent) 30%, transparent) 0%, /* merkez: en sıcak altın ton */
+        color-mix(in srgb, var(--accent-2) 12%, transparent) 42%, /* kenara doğru mercan tonuna kayar */
+        transparent 68% /* dışta tamamen çözünür, sert kenar oluşmaz */
+    );
+    filter: blur(34px); /* grenli geçişi yumuşatır, "ışık" hissini güçlendirir */
+    opacity: 0.85; /* içerik okunabilirliği için hafifçe sönümlenir */
+}
+
+/* İnce ızgara: üstten aşağı kaybolur */
+.bg__grid {
+    position: absolute; /* .bg içinde konumlanır */
+    inset: -1px; /* 1px taşma: kenarda oluşabilecek ince boşluk çizgisini kapatır */
+    background-image: /* yatay + dikey ince çizgiler */
+        linear-gradient(rgba(243, 236, 223, 0.05) 1px, transparent 1px), /* yatay çizgi: kireçtaşı tonunda %5 beyaz */
+        linear-gradient(90deg, rgba(243, 236, 223, 0.05) 1px, transparent 1px); /* dikey çizgi: aynı ton, ızgara dokusu */
+    background-size: 72px 72px; /* 72px'lik kareler: teknik çizim/plan hissi */
+    mask-image: radial-gradient(ellipse 90% 62% at 50% 0%, #000 18%, transparent 78%); /* üstten aşağı silinir: içerik derinleştikçe ızgara kaybolur */
+    -webkit-mask-image: radial-gradient(ellipse 90% 62% at 50% 0%, #000 18%, transparent 78%); /* Safari karşılığı */
+}
+
+/* Film greni: çok hafif doku */
+.bg__noise {
+    position: absolute; /* .bg içinde tam kaplama */
+    inset: 0; /* tüm arka planı kaplar */
+    opacity: 0.038; /* çok düşük: fark edilmeden düz renklerin "plastik" görünümünü kırar */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); /* gömülü SVG turbulence: ek istek yok, sonsuz tekrarda dikişsiz */
+}
+
+/* --------------------------- AYDINLIK TEMA ------------------------------ */
+/* Açık zeminde çizgiler daha az kontrast verdiği için oranlar yukarı çekilir,
+   güneş yumuşatılır; gren ise "multiply" ile kağıt dokusuna dönüşür. */
+html[data-theme='light'] .bg__contour {
+    opacity: 0.9; /* koyu temaya göre biraz daha belirgin: açık zeminde kontur kaybolmasın */
+    background-image: /* açık temada güçlendirilmiş halkalar */
+        repeating-radial-gradient( /* ana odak korunur */
+            circle at 82% 6%, /* aynı sağ üst merkez */
+            transparent 0 40px, /* aynı 40px aralık */
+            color-mix(in srgb, var(--accent) 17%, transparent) 40px 41px /* %13 yerine %17: aynı görünürlüğü yakalamak için */
+        ),
+        repeating-radial-gradient( /* ikincil odak korunur */
+            circle at 6% 88%, /* aynı sol alt merkez */
+            transparent 0 52px, /* aynı seyrek aralık */
+            color-mix(in srgb, var(--accent-3) 14%, transparent) 52px 53px /* ikinci odak da açık zeminde güçlendirilir */
+        );
+}
+
+html[data-theme='light'] .bg__sun {
+    opacity: 0.7; /* açık zeminde ışık fazla patlamasın */
+    filter: blur(40px); /* daha geniş blur: kağıt üzerindeki yumuşak leke etkisi */
+}
+
+html[data-theme='light'] .bg__grid {
+    background-image: /* açık temada koyu mürekkep ızgara */
+        linear-gradient(rgba(30, 25, 15, 0.07) 1px, transparent 1px), /* koyu mürekkep tonu: beyaz yerine siyahımsı çizgi */
+        linear-gradient(90deg, rgba(30, 25, 15, 0.07) 1px, transparent 1px); /* dikey çizgi aynı mürekkep tonunda */
+    opacity: 0.8; /* renk zaten koyu olduğu için opaklıkla dengelenir */
+}
+
+html[data-theme='light'] .bg__noise {
+    opacity: 0.03; /* beyaz zeminde gren daha çok göze battığı için düşürülür */
+    mix-blend-mode: multiply; /* gren koyulaştırarak basılı kağıt dokusu verir */
+}

@@ -1,0 +1,684 @@
+/* ============================================================================
+   assets/css/button.css — DÜĞMELER, İKONLAR, ÇİPLER
+   ----------------------------------------------------------------------------
+   Sitedeki tüm etkileşimli öğelerin ortak dili:
+     .btn        → normal düğme (primary / ghost / dark / going / small / lg)
+     .icon-btn   → yuvarlak ikon düğmesi
+     .pick-btn   → ana "Rastgele Seç" düğmesi (özel tasarım)
+     .chip       → filtre düğmeleri
+     .icon       → SVG ikon boyutu
+   Renkler main.css'teki temalara bağlıdır; burada sabit hex yalnızca "mürekkep
+   üstü altın" kontrastı gereken yerlerde (primary/pick/aktif çip) kullanılır.
+   ============================================================================ */
+
+/* ------------------------------- İKONLAR -------------------------------- */
+.icon {
+    width: 20px; /* varsayılan ikon kutusu: metinle aynı satırda dengeli durur */
+    height: 20px;
+    flex: none; /* flex satırında sıkışıp ezilmesin */
+    fill: none; /* çizgi (stroke) ikon stili: dolgu yok */
+    stroke: currentColor; /* rengi metinden alır: tema/hover otomatik uyar */
+    stroke-width: 1.8; /* ince-orta çizgi: 1.5 fazla narin, 2 fazla kaba */
+    stroke-linecap: round; /* uçlar yuvarlak: daha yumuşak, editoryal görünüm */
+    stroke-linejoin: round; /* köşe birleşimleri de yuvarlak, tutarlılık için */
+}
+
+.icon--sm { width: 16px; height: 16px; } /* küçük düğme/etiket içi ikon */
+
+.icon-sprite {
+    position: absolute; /* sayfa akışından çıkarır, yer kaplamaz */
+    width: 0; /* sıfır boyut: SVG sprite tanımı görünmez kalır */
+    height: 0;
+    overflow: hidden; /* <symbol> tanımları taşmasın */
+}
+
+/* -------------------------------- BUTON --------------------------------- */
+/* Taban .btn: tüm varyantlar bu iskeleti miras alır; varyantlar yalnızca
+   renk/ölçü değiştirir, böylece hizalama ve geçişler tek yerden yönetilir. */
+.btn {
+    display: inline-flex; /* ikon + metni tek satırda ortalar */
+    align-items: center; /* ikon ve metni dikeyde ortalar */
+    justify-content: center; /* içeriği yatayda ortalar */
+    gap: 8px; /* ikon ile yazı arası nefes payı */
+    padding: 12px 18px; /* dikey/yatay: 44px'e yakın dokunma hedefi */
+    border-radius: 14px; /* --radius-md ile aynı dil: yumuşak köşe */
+    border: 1px solid transparent; /* şeffaf çerçeve: varyant ekleyince zıplama olmasın */
+    background: var(--surface); /* varsayılan: yüzey tokeni, temaya duyarlı */
+    color: var(--text); /* yüksek kontrast metin */
+    font-family: var(--font-sans); /* düğmeler gövde fontu kullanır, serif değil */
+    font-size: 0.9rem; /* 16px tabanında ~14.4px: kompakt ama okunur */
+    font-weight: 600; /* yarı kalın: buton olduğu uzaktan anlaşılsın */
+    line-height: 1.2; /* sıkı satır: iki satıra düşse de yükseklik şişmesin */
+    white-space: nowrap; /* etiket kırılmasın, düğme genişliği öngörülebilir olsun */
+    cursor: pointer; /* tıklanabilirlik ipucu */
+    transition: /* beş özellik aynı süreyle yumuşar */
+        transform 0.2s var(--ease), /* hover'da hafif kalkma */
+        background 0.2s var(--ease), /* varyant hover renk geçişi */
+        border-color 0.2s var(--ease), /* çerçeve vurgusu */
+        box-shadow 0.2s var(--ease), /* primary gölge büyümesi */
+        color 0.2s var(--ease); /* metin rengi geçişi */
+}
+
+.btn:hover {
+    transform: translateY(-1px); /* 1px kalkma: basılabilir his, abartısız */
+}
+
+.btn:active {
+    transform: translateY(0); /* basılınca geri oturur: fiziksel geri bildirim */
+}
+
+.btn:disabled {
+    opacity: 0.55; /* soluk: pasif olduğu net */
+    cursor: not-allowed; /* yasak imleci beklentiyi doğrular */
+    transform: none; /* pasifken hover animasyonu iptal */
+}
+
+.btn .icon {
+    width: 18px; /* düğme içi ikon metinle orantılı küçültülür */
+    height: 18px;
+}
+
+/* Ana aksiyon: kireçtaşı üzerine basılmış sıcak mühür */
+.btn--primary {
+    background: linear-gradient(135deg, #f2c674 0%, var(--accent) 55%, var(--accent-2) 130%); /* açık sarıdan altına, kenarda mercana: "mühür" hacmi */
+    color: #1a1206; /* sabit koyu kahve: altın üstünde AA kontrast, iki temada da okunur */
+    border-color: transparent; /* çerçeve yok: dolu yüzey kendi sınırını çizer */
+    box-shadow: 0 14px 34px -16px color-mix(in srgb, var(--accent) 70%, transparent); /* altına düşen sıcak renkli gölge: düğmeyi zeminden ayırır */
+}
+
+.btn--primary:hover {
+    box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--accent) 80%, transparent); /* gölge büyür: yaklaşma/parlama hissi */
+    filter: saturate(1.06); /* hafif doygunluk: altın canlanır, renk kayması olmaz */
+}
+
+/* İkincil: sadece çerçeve */
+.btn--ghost {
+    background: var(--surface); /* yarı saydam yüzey: arkadaki dekor sızar */
+    border-color: var(--border); /* ince çerçeve: hiyerarşide primary'den geride */
+    color: var(--text-soft); /* tam beyaz değil: dikkat primary'de kalsın */
+    backdrop-filter: blur(8px); /* cam etkisi: yüzey katmanı gibi durur */
+}
+
+.btn--ghost:hover {
+    background: var(--surface-strong); /* yüzey belirginleşir */
+    border-color: var(--border-strong); /* çerçeve koyulaşır */
+    color: var(--text); /* metin tam kontrasta çıkar */
+}
+
+/* Koyu: header'daki admin düğmesi */
+.btn--dark {
+    background: color-mix(in srgb, var(--surface-solid) 80%, transparent); /* katı yüzeyin %80'i: header blur'u hafifçe sızar */
+    border-color: var(--border); /* standart çerçeve */
+    color: var(--text-soft); /* sakin metin: araç düğmesi, ana CTA değil */
+}
+
+.btn--dark:hover {
+    border-color: var(--accent); /* altın çerçeve: hover'da kimlik rengi */
+    color: var(--accent); /* metin de altına döner, ikisi birlikte okunur */
+}
+
+/* "Gidiyorum" düğmesi */
+.btn--going {
+    background: var(--mint-weak); /* %12 mint: "olumlu ama ikincil" ton */
+    border-color: color-mix(in srgb, var(--mint) 32%, transparent); /* yarım tonlu mint çerçeve */
+    color: var(--mint); /* yeşil metin: katılım durumunu renkle kodlar */
+}
+
+.btn--going:hover {
+    background: color-mix(in srgb, var(--mint) 20%, transparent); /* yüzey %12'den %20'ye: hover'da doygunlaşır */
+}
+
+.btn--going .count {
+    display: inline-grid; /* sayaç rakamını ortalamak için grid */
+    place-items: center; /* rakamı iki eksende ortalar */
+    min-width: 22px; /* tek hanede daire, çok hanede genişler */
+    height: 22px;
+    padding: 0 6px; /* iki+ hanede yatay nefes */
+    border-radius: 999px; /* hap formu: rozet görünümü */
+    background: color-mix(in srgb, var(--mint) 22%, transparent); /* düğme zemininden bir ton koyu mint */
+    font-size: 0.74rem; /* rozet metni küçük: sayı ikincil bilgi */
+    font-weight: 700; /* rakam ince olursa kaybolur */
+}
+
+.btn--going.is-done {
+    background: color-mix(in srgb, var(--mint) 24%, transparent); /* işlem tamam: zemin bir kademe daha dolu */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--mint) 40%, transparent) inset; /* iç çerçeve: seçili durumu sınırla vurgular */
+}
+
+.btn--small {
+    padding: 8px 13px; /* kompakt: kart içi aksiyonlar için */
+    font-size: 0.8rem; /* 12.8px: kart başlığının altında kalmayacak boyut */
+    border-radius: 11px; /* ölçekle orantılı küçük köşe */
+}
+
+.btn--small .icon {
+    width: 15px; /* küçük düğmede ikon da küçülür */
+    height: 15px;
+}
+
+.btn--lg {
+    padding: 15px 24px; /* hero CTA: daha geniş dokunma alanı */
+    font-size: 0.98rem; /* ~15.7px: birincil aksiyonu öne çıkarır */
+    border-radius: 16px; /* büyük gövdeyle orantılı köşe */
+}
+
+.btn--block {
+    width: 100%; /* panel/form içinde satırı tamamen doldurur */
+}
+
+.btn--danger {
+    background: var(--danger-weak); /* yıkıcı işlem: yumuşak kırmızı zemin, alarm değil uyarı */
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent); /* yarım ton kırmızı çerçeve */
+    color: var(--danger); /* metin de kırmızı: niyet net */
+}
+
+.btn--danger:hover {
+    background: color-mix(in srgb, var(--danger) 20%, transparent); /* hover'da kırmızı yoğunlaşır */
+}
+
+/* --------------------------- İKON DÜĞMESİ ------------------------------- */
+/* Sadece ikon taşıyan yuvarlak düğme: tema değiştirme, favori, kapatma.
+   Kare 42px + %50 köşe = tam daire; header yüksekliğine (74px) rahat sığar. */
+.icon-btn {
+    position: relative; /* fav-count gibi mutlak konumlu rozetler için referans */
+    width: 42px; /* 42px: 44px'e yakın, dokunma hedefi olarak yeterli */
+    height: 42px;
+    display: inline-grid; /* ikonu iki eksende ortalar */
+    place-items: center;
+    border-radius: 50%; /* tam daire: yumuşak, "chrome" dili */
+    border: 1px solid var(--border); /* ince çerçeve: zeminden ayrışsın */
+    background: var(--surface); /* cam yüzey */
+    color: var(--text-soft); /* ikincil metin tonu: ikon sakin durur */
+    transition: /* dört özellik aynı süreyle */
+        transform 0.2s var(--ease), /* hover kalkması */
+        background 0.2s var(--ease), /* yüzey tonu geçişi */
+        border-color 0.2s var(--ease), /* çerçeve geçişi */
+        color 0.2s var(--ease); /* metin/ikon rengi geçişi */
+}
+
+.icon-btn:hover {
+    transform: translateY(-1px); /* .btn ile aynı mikro hareket: tutarlılık */
+    background: var(--surface-strong); /* yüzey belirginleşir */
+    border-color: var(--border-strong); /* çerçeve güçlenir */
+    color: var(--text); /* ikon tam kontrast */
+}
+
+.icon-btn .icon {
+    width: 19px; /* daireye göre dengeli ikon boyu */
+    height: 19px;
+}
+
+/* --------------------------- FİLTRE ÇİPLERİ ----------------------------- */
+.chips {
+    display: flex; /* çipleri yatay sırada dizer */
+    flex-wrap: wrap; /* dar ekranda alt satıra akar (mobilde ayrıca scroll'a döner) */
+    gap: 8px; /* çipler arası eşit ritim */
+}
+
+.chip {
+    display: inline-flex; /* emoji + etiket + sayaç aynı hizada */
+    align-items: center; /* emoji, metin ve sayacı dikeyde ortalar */
+    gap: 7px; /* emoji ile metin arası */
+    padding: 8px 13px; /* hap formuna uygun kompakt boşluk */
+    border-radius: 999px; /* tam yuvarlak: "çip" kimliği */
+    border: 1px solid var(--border); /* pasif halde sadece çerçeve */
+    background: var(--surface); /* hafif cam zemin */
+    color: var(--muted); /* pasif: geri planda, seçili olan öne çıkar */
+    font-size: 0.85rem; /* 13.6px: filtre satırında yoğun ama okunur */
+    font-weight: 500; /* orta ağırlık */
+    cursor: pointer; /* tıklanabilirlik ipucu */
+    transition: /* 0.18s: çipler sık kullanıldığı için daha hızlı */
+        transform 0.18s var(--ease), /* biraz daha hızlı: çipler sık kullanılır */
+        background 0.18s var(--ease), /* zemin tonu geçişi */
+        border-color 0.18s var(--ease), /* çerçeve geçişi */
+        color 0.18s var(--ease);
+}
+
+.chip:hover:not(:disabled) {
+    transform: translateY(-1px); /* pasif değilse kalkar; disabled'da oynamaz */
+    color: var(--text); /* metin canlanır */
+    border-color: var(--border-strong); /* çerçeve koyulaşır */
+    background: var(--surface-strong); /* yüzey belirginleşir */
+}
+
+.chip em {
+    font-style: normal; /* em varsayılan italik: rozet için düzleştirilir */
+    font-size: 0.7rem; /* sayaç küçük: ikincil bilgi */
+    font-weight: 600; /* küçük boyutta okunurluk için yarı kalın */
+    min-width: 20px; /* tek haneli sayıda daire, çok hanede büyür */
+    padding: 1px 6px; /* yatay nefes */
+    border-radius: 999px; /* hap rozet */
+    background: color-mix(in srgb, var(--text) 8%, transparent); /* metin renginin %8'i: her temada hafif kontrast */
+    color: inherit; /* çip rengini izler: aktif/pasif otomatik uyum */
+    text-align: center; /* rozet rakamı ortalanır */
+}
+
+.chip__emoji {
+    font-size: 0.95rem; /* emoji metinden bir tık büyük: görsel çapa */
+    line-height: 1; /* emoji satır yüksekliğini şişirmesin */
+}
+
+.chip.is-active {
+    color: #1a1206; /* sabit koyu mürekkep: altın zemin üstünde maksimum kontrast */
+    font-weight: 650; /* seçili çip biraz daha kalın: ağırlıkla da ayrışır */
+    border-color: transparent; /* çerçeve kaldırılır: dolu yüzey yeter */
+    background: linear-gradient(135deg, #f2c674, var(--accent)); /* primary ile aynı altın gradyan: seçim = ana aksiyon dili */
+    box-shadow: /* dış gölge + iç ışık */
+        0 8px 20px -12px color-mix(in srgb, var(--accent) 85%, transparent), /* altına düşen altın gölge */
+        inset 0 1px 0 rgba(255, 255, 255, 0.4); /* üst kenarda ince ışık: basılı mühür parlaması */
+}
+
+.chip.is-active em {
+    background: rgba(26, 18, 6, 0.16); /* altın zeminde koyu mürekkep tonuyla rozet */
+}
+
+/* Kategori çipi seçiliyken kendi rengini kullanır */
+.chip--cat.is-active {
+    background: color-mix(in srgb, var(--chip-color, var(--accent)) 20%, transparent); /* kategori renginin %20'si: altından ayrışan kimlik */
+    border-color: color-mix(in srgb, var(--chip-color, var(--accent)) 48%, transparent); /* yarım ton çerçeve: seçimi sınırla belli eder */
+    color: var(--chip-color, var(--accent)); /* metin kategori renginde; değişken yoksa altına döner */
+    box-shadow: 0 8px 22px -14px var(--chip-color, var(--accent)); /* kategori renginde yumuşak gölge */
+}
+
+.chip--cat.is-active em {
+    background: color-mix(in srgb, var(--chip-color, var(--accent)) 18%, transparent); /* rozet de kategori tonuna uyar */
+}
+
+.chip:disabled {
+    opacity: 0.34; /* çok soluk: "bu filtrede sonuç yok" bilgisini sessizce verir */
+    cursor: not-allowed; /* yasak imleci: seçilemez */
+}
+
+/* ------------------------ ANA "RASTGELE SEÇ" BUTONU --------------------- */
+/* Sayfanın birincil etkileşimi: altın zemin, 3B zar, hover'da ışık kayması.
+   pick-btn normal .btn'den bağımsızdır çünkü kendi animasyon setini taşır. */
+.pick-btn {
+    position: relative; /* ::after ışık katmanı ve orb için referans */
+    display: flex; /* orb | etiket | kbd üçlüsünü yatay dizer */
+    align-items: center; /* orb, etiket ve kbd aynı eksende */
+    gap: 14px; /* orb ile metin arası geniş nefes */
+    width: 100%; /* konsol sütununu tamamen doldurur: ana CTA */
+    padding: 14px 18px; /* iri dokunma hedefi */
+    border-radius: 18px; /* --radius-lg'e yakın: kutu değil "tablet" hissi */
+    border: 0; /* çerçeve yok: gradyan kendi sınırını çizer */
+    background: linear-gradient(135deg, #f2c674 0%, var(--accent) 52%, var(--accent-2) 135%); /* primary'nin daha geniş ton aralığı: buton büyük, gradyan okunur */
+    color: #1a1206; /* sabit koyu mürekkep: iki temada da altın üstünde okunur */
+    font-family: var(--font-display); /* serif: butonu "afiş" gibi editoryal kılar */
+    font-size: 1.08rem; /* ~17px: sayfadaki en güçlü metin */
+    font-weight: 600; /* serif etikette dolgun */
+    letter-spacing: -0.015em; /* büyük serifte hafif sıkılaştırma: derli toplu */
+    cursor: pointer; /* tıklanabilirlik ipucu */
+    overflow: hidden; /* ::after parlaması buton dışına taşmasın */
+    perspective: 460px; /* orb'un 3B dönüşüne derinlik verir */
+    box-shadow: /* dış gölge + üst kenar ışığı */
+        0 20px 44px -20px color-mix(in srgb, var(--accent) 78%, transparent), /* zemine düşen güçlü altın gölge */
+        inset 0 1px 0 rgba(255, 255, 255, 0.45); /* üst kenar ışığı: kabartma etkisi */
+    transition: /* 0.22s: ana CTA biraz daha yavaş */
+        transform 0.22s var(--ease), /* kalkma */
+        box-shadow 0.22s var(--ease), /* gölge büyümesi */
+        filter 0.22s var(--ease); /* doygunluk artışı */
+}
+
+.pick-btn::after {
+    content: ''; /* süsleme katmanı: içerik gerekmez */
+    position: absolute; /* butona göre konumlanır */
+    inset: 0; /* butonun tamamını kaplar */
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%); /* eğik beyaz şerit: "sheen" parlaması */
+    transform: translateX(-120%); /* başlangıçta soldan dışarıda: görünmez */
+    transition: transform 0.7s var(--ease); /* 0.7s: hover'da yavaşça geçen ışık */
+    pointer-events: none; /* tıklamayı engellemez */
+}
+
+.pick-btn:hover::after {
+    transform: translateX(120%); /* şerit sağa doğru kayar: yüzeyde ışık geçişi */
+}
+
+.pick-btn:hover {
+    transform: translateY(-2px); /* ana CTA'da 2px: .btn'den biraz daha belirgin */
+    box-shadow: /* hover: gölge büyür ve yoğunlaşır */
+        0 26px 52px -20px color-mix(in srgb, var(--accent) 88%, transparent), /* gölge büyür ve yoğunlaşır */
+        inset 0 1px 0 rgba(255, 255, 255, 0.5); /* üst ışık güçlenir */
+    filter: saturate(1.05); /* hafif doygunluk: altın canlanır */
+}
+
+.pick-btn:active {
+    transform: translateY(0) scale(0.995); /* basılınca oturur ve çok hafif içe çöker */
+}
+
+.pick-btn:disabled {
+    cursor: progress; /* işlem sürüyor: bekleme imleci */
+    filter: saturate(0.85) brightness(0.96); /* soluk + hafif koyu: pasif olduğu anlaşılır */
+    transform: none; /* hover animasyonunu iptal eder */
+}
+
+.pick-btn__orb {
+    position: relative; /* ::after halkası için referans */
+    width: 46px; /* kare kutu: 3B zarın oturduğu "platform" */
+    height: 46px;
+    display: grid;
+    place-items: center; /* ikonu ortalar */
+    border-radius: 14px; /* yumuşak kare: buton köşesiyle uyumlu */
+    background: rgba(26, 18, 6, 0.14); /* mürekkep tonunda %14: altın üstünde hafif çukur */
+    color: #1a1206; /* ikon rengi: buton metniyle aynı */
+    flex: none; /* etiket uzasa da orb ezilmez */
+    transform-style: preserve-3d; /* diceTumble'ın 3B dönüşünü korur */
+}
+
+/* Dönerken zonun çevresinde genişleyen halka */
+.pick-btn__orb::after {
+    content: ''; /* halka için boş kutu */
+    position: absolute; /* orb kutusuna göre konumlanır */
+    inset: -7px; /* orb'un 7px dışına taşar: halka boşlukta durur */
+    border-radius: 18px; /* dış kutuyla orantılı köşe */
+    border: 1px solid rgba(26, 18, 6, 0.22); /* ince mürekkep halkası */
+    opacity: 0; /* varsayılan gizli: sadece is-busy'de animasyonla görünür */
+    pointer-events: none; /* halka tıklamayı engellemez */
+}
+
+.pick-btn.is-busy .pick-btn__orb::after {
+    animation: orbRing 1.1s ease-out infinite; /* yüklenirken nabız gibi büyüyüp söner */
+}
+
+@keyframes orbRing {
+    0% { transform: scale(0.92); opacity: 0.65; } /* orb'a yakın, belirgin halka */
+    100% { transform: scale(1.22); opacity: 0; } /* dışa açılırken şeffaflaşır: dalga etkisi */
+}
+
+.pick-btn__orb .icon {
+    width: 26px; /* platform içinde dengeli ikon */
+    height: 26px;
+    transition: transform 0.3s var(--ease); /* hover'daki eğilme yumuşak olsun */
+}
+
+.pick-btn:hover:not(:disabled) .pick-btn__orb .icon {
+    transform: rotate(-10deg) scale(1.06); /* zar hafifçe yatar ve büyür: "atılmaya hazır" */
+}
+
+.pick-btn__label {
+    text-align: left; /* çok satırlı etiket sola hizalı kalır */
+}
+
+.pick-btn kbd {
+    margin-left: auto; /* klavye ipucunu sağ kenara iter */
+    padding: 4px 8px; /* küçük tuş kutusu */
+    border-radius: 7px; /* tuş görünümü */
+    background: rgba(26, 18, 6, 0.13); /* mürekkep tonu: altın üstünde hafif koyu tuş */
+    border: 1px solid rgba(26, 18, 6, 0.18); /* tuş kenarı */
+    font-family: var(--font-sans); /* tuş etiketi sade fontta okunur */
+    font-size: 0.66rem; /* çok küçük: yardımcı bilgi */
+    font-weight: 700; /* tuş etiketi kalın okunur */
+    letter-spacing: 0.06em; /* kısa metinde aralık: tuş kapağı hissi */
+    text-transform: uppercase; /* "ENTER" gibi okunur */
+}
+
+/* Dönerken buton nefes alır, zar 3B döner, ışık butonun içinden geçer */
+.pick-btn.is-busy {
+    animation: btnBreathe 1.6s ease-in-out infinite; /* yüklenme boyunca gölge nabzı */
+}
+
+.pick-btn.is-busy::after {
+    animation: pickSheen 1.15s linear infinite; /* ışık şeridi sürekli geçer: "çalışıyor" sinyali */
+}
+
+.pick-btn.is-busy .pick-btn__orb {
+    animation: diceTumble 0.9s cubic-bezier(0.4, 0, 0.5, 1) infinite; /* zar sürekli döner */
+}
+
+@keyframes pickSheen {
+    from { transform: translateX(-120%); } /* şerit soldan girer */
+    to { transform: translateX(120%); } /* sağdan çıkar: kesintisiz akış */
+}
+
+@keyframes btnBreathe {
+    0%, 100% {
+        box-shadow:
+            0 20px 44px -20px color-mix(in srgb, var(--accent) 78%, transparent), /* dinlenme gölgesi: .pick-btn ile aynı */
+            inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    50% {
+        box-shadow:
+            0 26px 62px -18px color-mix(in srgb, var(--accent) 100%, transparent), /* tepe noktası: gölge büyür ve tam doygunluğa çıkar */
+            inset 0 1px 0 rgba(255, 255, 255, 0.55); /* üst ışık da artar */
+    }
+}
+
+@keyframes diceTumble {
+    0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); } /* başlangıç: düz */
+    30% { transform: rotateX(120deg) rotateY(70deg) rotateZ(-8deg) scale(1.07); } /* ilk takla: hafif büyüme */
+    60% { transform: rotateX(240deg) rotateY(200deg) rotateZ(10deg) scale(0.97); } /* ikinci takla: hafif küçülme, ağırlık hissi */
+    100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(1); } /* turu kapatır: döngü dikişsiz */
+}
+
+/* ------------------------------ MOD DÜĞMELERİ --------------------------- */
+/* Her mod kendi rengini --mood değişkeniyle taşır; seçiliyken sol kenardaki
+   renk şeridi ve arka plan o rengin tonuna döner. */
+.mood-btn {
+    position: relative; /* sol renk şeridi (::before) ve onay noktası (::after) için */
+    display: flex; /* içeriği dikey yığan esnek kutu */
+    flex-direction: column; /* emoji / ad / açıklama alt alta */
+    align-items: flex-start; /* metinler sola yaslı */
+    gap: 1px; /* satırlar birbirine yakın: kompakt kart */
+    padding: 12px 14px 12px 17px; /* solda 17px: 3px'lik renk şeridine yer açar */
+    border: 1px solid var(--border); /* pasif çerçeve */
+    border-radius: 12px; /* grid içinde yumuşak köşe */
+    background: var(--surface); /* nötr cam zemin; renk yalnızca seçilince gelir */
+    text-align: left; /* emoji, ad ve açıklama sola hizalı */
+    overflow: hidden; /* şerit ve nokta köşeden taşmasın */
+    transition: /* dört özellik aynı süreyle */
+        transform 0.18s var(--ease), /* hover kalkması */
+        background 0.18s var(--ease), /* mod rengine geçiş */
+        border-color 0.18s var(--ease), /* çerçeve geçişi */
+        box-shadow 0.18s var(--ease);
+}
+
+.mood-btn::before {
+    content: ''; /* sol kenardaki renk şeridi */
+    position: absolute; /* karta göre konumlanır */
+    left: 0; /* sol kenara yapışır */
+    top: 10px; /* üstten boşluk: çerçeveye değmez */
+    bottom: 10px; /* alttan boşluk: şerit "içeride" durur */
+    width: 3px; /* ince şerit: dekoratif, metni bölmez */
+    border-radius: 0 3px 3px 0; /* sadece sağ köşeler yuvarlak: kenara oturur */
+    background: var(--mood, var(--accent)); /* mod rengi; tanımsızsa altın */
+    opacity: 0.4; /* pasifken soluk: seçim vurgusu aktifte parlar */
+    transition: opacity 0.18s var(--ease), top 0.18s var(--ease), bottom 0.18s var(--ease); /* seçilince şerit uzar ve parlar */
+}
+
+.mood-btn:hover {
+    transform: translateY(-1px); /* hafif kalkma */
+    border-color: var(--border-strong); /* çerçeve belirginleşir */
+    background: var(--surface-strong); /* zemin güçlenir */
+}
+
+.mood-btn.is-active {
+    border-color: color-mix(in srgb, var(--mood, var(--accent)) 52%, transparent); /* mod renginin yarı tonu: seçim çerçevede */
+    background: color-mix(in srgb, var(--mood, var(--accent)) 13%, transparent); /* %13 renk: fark edilir ama metni boğmaz */
+    box-shadow: /* iç çizgi + renkli gölge */
+        inset 0 0 0 1px color-mix(in srgb, var(--mood, var(--accent)) 26%, transparent), /* iç çizgi: seçimi ikinci kez teyit eder */
+        0 14px 28px -22px var(--mood, var(--accent)); /* mod renginde yumuşak gölge */
+    transform: translateY(-1px); /* seçili kart hover'daki gibi öne çıkar */
+}
+
+.mood-btn.is-active::before {
+    opacity: 1; /* şerit tam parlaklık: birincil seçim işareti */
+    top: 6px; /* üst boşluk azalır: şerit uzar */
+    bottom: 6px; /* alt boşluk azalır: tam boya yaklaşır */
+}
+
+/* Seçili modun köşesinde küçük onay noktası: renk şeridine ek ikinci
+   bir işaret, seçimi uzaktan da okunur kılar. */
+.mood-btn.is-active::after {
+    content: ''; /* onay noktası için boş kutu */
+    position: absolute; /* karta göre konumlanır */
+    top: 10px; /* sağ üst köşe */
+    right: 10px;
+    width: 6px; /* küçük nokta: metinle yarışmaz */
+    height: 6px;
+    border-radius: 50%; /* daire */
+    background: var(--mood, var(--accent)); /* mod renginde */
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood, var(--accent)) 20%, transparent); /* halo: noktayı zeminden ayırır */
+    animation: moodDot 0.35s var(--ease) both; /* seçilince kısa bir "pop" */
+}
+
+@keyframes moodDot {
+    from { transform: scale(0); opacity: 0; } /* sıfırdan büyür */
+    to { transform: scale(1); opacity: 1; } /* tam boy, tam opak */
+}
+
+.mood-btn__emoji {
+    font-size: 1.02rem; /* emoji metinden bir tık büyük: kartın görsel çapası */
+    line-height: 1.3; /* emoji dikeyde kırpılmasın */
+}
+
+.mood-btn__label {
+    color: var(--text); /* mod adı: en yüksek kontrast */
+    font-size: 0.88rem; /* kart başlığı ölçeği */
+    font-weight: 600; /* adı açıklamadan ayırır */
+}
+
+.mood-btn__desc {
+    color: var(--muted); /* açıklama ikincil tonda */
+    font-size: 0.71rem; /* küçük: destekleyici bilgi */
+    line-height: 1.35; /* iki satıra düşerse sıkı ama okunur */
+}
+
+.mood-btn.is-active .mood-btn__label {
+    color: color-mix(in srgb, var(--mood, var(--accent)) 74%, var(--text)); /* mod rengiyle metin karışımı: renkli ama kontrast korunur */
+}
+
+/* ------------------------------ GÜN PLANI CTA --------------------------- */
+/* İkincil ama ayrı bir yol: kesikli çerçeve "henüz doldurulmamış plan" hissi
+   verir, accent-3 (deniz yeşili) ise altın CTA'lardan bilinçli olarak ayrışır. */
+.plan-cta {
+    display: flex; /* ikon, metin ve oku yatay dizer */
+    align-items: center; /* satır öğelerini dikeyde ortalar */
+    gap: 12px; /* ikon ile metin arası */
+    width: 100%; /* kartı/paneli tam doldurur */
+    padding: 12px 14px; /* kompakt ama tıklanabilir */
+    border: 1px dashed color-mix(in srgb, var(--accent-3) 48%, var(--border)); /* kesikli çerçeve: "taslak/eklenecek" anlamı */
+    border-radius: 14px; /* düğme ailesiyle aynı köşe dili */
+    background: color-mix(in srgb, var(--accent-3) 7%, transparent); /* çok hafif yeşil zemin: kartın geri kalanından ayrışır */
+    text-align: left; /* metin bloğu sola hizalı */
+    transition: /* üç özellik aynı süreyle */
+        transform 0.2s var(--ease), /* hover kalkması */
+        background 0.2s var(--ease), /* zemin tonu geçişi */
+        border-color 0.2s var(--ease);
+}
+
+.plan-cta:hover {
+    transform: translateY(-1px); /* hafif kalkma */
+    background: color-mix(in srgb, var(--accent-3) 13%, transparent); /* zemin %7'den %13'e: dikkat çeker */
+    border-color: color-mix(in srgb, var(--accent-3) 68%, var(--border)); /* çerçeve daha belirgin yeşil */
+}
+
+.plan-cta__icon {
+    width: 38px; /* metin bloğuna göre dengeli ikon kutusu */
+    height: 38px;
+    display: grid; /* ikonu ortalamak için ızgara */
+    place-items: center; /* iki eksende ortalama */
+    flex: none; /* daralmada ezilmez */
+    border-radius: 11px; /* küçük yumuşak kare */
+    background: color-mix(in srgb, var(--accent-3) 18%, transparent); /* yeşilin %18'i: ikon için zemin */
+    color: var(--accent-3); /* ikon rengi: temanın deniz yeşili */
+}
+
+.plan-cta__icon .icon {
+    width: 20px; /* kutu içinde dengeli boyut */
+    height: 20px;
+}
+
+.plan-cta__copy {
+    display: flex; /* başlık ve alt metni dikey dizer */
+    flex-direction: column; /* başlık + alt metin alt alta */
+    gap: 1px; /* çok sıkı: tek blok gibi okunur */
+    min-width: 0; /* flex içinde taşma yerine kısalabilmesi için */
+}
+
+.plan-cta__copy strong {
+    color: var(--text); /* başlık: yüksek kontrast */
+    font-family: var(--font-display); /* serif başlık: editoryal dil */
+    font-size: 0.95rem; /* kart içi başlık ölçeği */
+    font-weight: 600; /* serif başlık: dolgun */
+    line-height: 1.25; /* iki satırda sıkı durur */
+}
+
+.plan-cta__copy em {
+    color: var(--muted); /* alt açıklama ikincil */
+    font-size: 0.73rem; /* küçük yardımcı metin */
+    font-style: normal; /* em italikini kapat: düz okunur */
+    line-height: 1.4; /* iki satırda rahat aralık */
+}
+
+.plan-cta > .icon:last-child {
+    margin-left: auto; /* sağ ok ikonunu sağa iter */
+    color: var(--accent-3); /* ok da yeşil: yönlendirme tutarlı */
+    flex: none; /* daralmada ezilmez */
+}
+
+/* --------------------------- "ŞİMDİ AÇIK" DÜĞMESİ ---------------------- */
+.open-toggle {
+    display: inline-flex; /* nokta ve metni tek satırda tutar */
+    align-items: center; /* dikeyde ortalar */
+    gap: 8px; /* nokta ile metin arası */
+    padding: 8px 14px; /* hap formuna uygun boşluk */
+    border-radius: 999px; /* tam yuvarlak: filtre çipleriyle aynı aile */
+    border: 1px solid var(--border); /* pasif çerçeve */
+    background: var(--surface); /* cam zemin */
+    color: var(--muted); /* pasif: ikincil ton */
+    font-size: 0.83rem; /* çip ölçeğine yakın */
+    font-weight: 500; /* orta ağırlık: filtre çipiyle aynı */
+    white-space: nowrap; /* "Şimdi açık" kırılmasın */
+    transition: /* renk geçişleri: aktifte yeşile döner */
+        color 0.18s var(--ease), /* aktifte yeşile döner */
+        background 0.18s var(--ease), /* zemin tonu geçişi */
+        border-color 0.18s var(--ease);
+}
+
+.open-toggle:hover {
+    color: var(--text); /* metin canlanır */
+    border-color: var(--border-strong); /* çerçeve güçlenir */
+    background: var(--surface-strong); /* yüzey belirginleşir */
+}
+
+.open-toggle__dot {
+    width: 8px; /* küçük durum noktası */
+    height: 8px;
+    border-radius: 50%; /* daire */
+    background: var(--muted); /* pasif: nötr gri */
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--muted) 16%, transparent); /* soluk halo */
+    flex: none; /* daralmada nokta ezilmez */
+}
+
+.open-toggle.is-active {
+    color: var(--mint); /* aktif: "açık" bilgisini yeşil kodlar */
+    border-color: color-mix(in srgb, var(--mint) 45%, transparent); /* yeşil çerçeve */
+    background: var(--mint-weak); /* yumuşak yeşil zemin */
+}
+
+.open-toggle.is-active .open-toggle__dot {
+    background: var(--mint); /* nokta yeşile döner */
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 20%, transparent); /* yeşil halo */
+    animation: pulse 2.4s ease-out infinite; /* canlı veri: nabız animasyonu */
+}
+
+/* "Yakınımdaki": konum ikonu, açıkken mint rengi; izin beklerken soluk. */
+.near-toggle .icon {
+    width: 15px; /* hap içinde metinle aynı hizada küçük ikon */
+    height: 15px;
+    flex: none; /* daralmada ikon ezilmez */
+}
+
+.near-toggle.is-busy {
+    opacity: 0.6; /* konum izni/arama sürüyor: soluk */
+    cursor: progress; /* bekleme imleci */
+}
+
+@media (max-width: 480px) {
+    .pick-btn kbd {
+        display: none; /* mobilde fiziksel klavye yok: ipucu anlamsız, yer kaplamasın */
+    }
+
+    .btn--lg {
+        width: 100%; /* küçük ekranda CTA tam genişlik: dokunması kolay */
+    }
+}

@@ -1,0 +1,1120 @@
+/* ============================================================================
+   assets/css/main.css — TEMEL TASARIM SİSTEMİ
+   ----------------------------------------------------------------------------
+   • Renkler, yazı tipleri ve boşluklar :root değişkenlerinde tutulur.
+   • Tema değişimi tek satırla olur: html[data-theme="light"]
+   • Sıralama: reset → değişkenler → tipografi → header → hero → bölümler →
+     footer → responsive → erişilebilirlik
+   Not: Bileşenlere ait stiller button.css / card.css / modal.css içindedir;
+   burada yalnızca sayfa iskeleti ve ortak yardımcı sınıflar tanımlanır.
+   ============================================================================ */
+
+/* ------------------------------- RESET ---------------------------------- */
+/* Tarayıcı farklarını sıfırlar: kutu ölçüsü ve varsayılan boşluklar tek
+   yerden normalize edilir ki bileşenler her tarayıcıda aynı ölçülsün. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box; /* padding/border genişliğe dahil: ölçüler öngörülebilir */
+    margin: 0; /* tarayıcı varsayılan boşluklarını kaldırır */
+    padding: 0; /* varsayılan iç boşlukları da sıfırlar */
+}
+
+html {
+    scroll-behavior: smooth; /* menü bağlantıları hedefe yumuşak kaydırır */
+    -webkit-text-size-adjust: 100%; /* iOS'ta yatay çevirmede metin büyümesini engeller */
+}
+
+img,
+svg {
+    display: block; /* inline tabanlı alt boşluğu kaldırır */
+    max-width: 100%; /* taşma yerine kapsayıcıya sığar */
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit; /* form öğeleri gövde tipografisini miras alır: tema tek yerden */
+    color: inherit; /* tarayıcının siyah varsayılanı yerine tema rengi */
+}
+
+button {
+    background: none; /* tarayıcı gri düğme yüzeyini kaldırır */
+    border: 0; /* varsayılan 3B çerçeveyi kaldırır */
+    cursor: pointer; /* tıklanabilirlik ipucu */
+}
+
+a {
+    color: inherit; /* bağlantılar metin rengini izler: tema uyumlu */
+    text-decoration: none; /* alt çizgi yok: vurgu hover/renkle yapılır */
+}
+
+ul,
+ol {
+    list-style: none; /* madde işaretleri kaldırılır: dekorasyon bileşende */
+}
+
+[hidden] {
+    display: none !important; /* hidden özniteliği her zaman kazanır: JS görünürlük kontrolü */
+}
+
+/* --------------------------- TEMA DEĞİŞKENLERİ -------------------------- */
+/* Tüm renk/ölçü tokenları burada: bir değeri değiştirmek tüm siteyi günceller. */
+:root {
+    /* Editoryal kimlik: serif başlık + sade gövde. Jenerik "AI SaaS"
+       görünümünden uzaklaşmak için bilinçli bir seçim. */
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /* gövde: nötr, yüksek okunurluk; sistem fontları yedek */
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif; /* başlık: serif karakter, "dergi" hissi; Georgia yedek */
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* etiket/saat gibi teknik metinler: ızgara hizası */
+
+    /* "Gece limanı": koyu deniz yeşili + kireçtaşı + mercan */
+    --bg: #08110f; /* sayfa zemini: neredeyse siyah deniz yeşili, sıcak metinle dengelenir */
+    --bg-elev: #0d1a17; /* bir kat yukarı yüzey: footer gibi geniş alanlar */
+    --surface: rgba(243, 236, 223, 0.05); /* kireçtaşı tonunda %5 cam: kart/düğme zemini */
+    --surface-strong: rgba(243, 236, 223, 0.09); /* hover'daki cam: %5'ten %9'a */
+    --surface-solid: #10201c; /* opak yüzey: blur gerektirmeyen yerlerde aynı ton */
+    --border: rgba(243, 236, 223, 0.12); /* ince ayırıcı çizgi: metni bölmeden sınır çizer */
+    --border-strong: rgba(243, 236, 223, 0.22); /* hover/aktif kenar: iki kat kontrast */
+
+    --text: #f4efe4; /* ana metin: sıcak kırık beyaz, saf beyazdan daha az yorucu */
+    --text-soft: #d8d2c4; /* ikincil metin: açıklamalar, bağlantılar */
+    --muted: #9aa8a1; /* üçüncül metin: etiketler, sayaçlar */
+
+    --accent: #e8b45a; /* ana vurgu: sıcak altın, "mühür/ışık" kimliği */
+    --accent-2: #e07a5f; /* ikincil vurgu: mercan; gradyanların sıcak ucu */
+    --accent-3: #4f9d8a; /* üçüncül vurgu: deniz yeşili; rota/plan aksiyonları */
+    --accent-weak: rgba(232, 180, 90, 0.12); /* altının %12'si: rozet/ikon zeminleri */
+    --mint: #58b79f; /* "canlı/açık" durumu: gerçek zamanlı veri göstergesi */
+    --mint-weak: rgba(88, 183, 159, 0.12); /* mint'in %12'si: aktif durum zemini */
+    --danger: #e07a5f; /* yıkıcı işlem: mercan tonu, agresif kırmızıdan kaçınıldı */
+    --danger-weak: rgba(224, 122, 95, 0.12); /* danger'ın %12'si: uyarı zemini */
+
+    --radius-xl: 26px; /* konsol gibi büyük yüzeyler */
+    --radius-lg: 20px; /* orta kartlar */
+    --radius-md: 14px; /* düğme/alan ölçeği */
+    --radius-sm: 10px; /* küçük rozet ve etiketler */
+
+    --shadow-sm: 0 6px 18px -10px rgba(0, 0, 0, 0.5); /* hafif yükselti: küçük öğeler */
+    --shadow-md: 0 22px 48px -26px rgba(0, 0, 0, 0.72); /* orta yükselti: kart/panel */
+    --shadow-lg: 0 40px 90px -36px rgba(0, 0, 0, 0.82); /* derin yükselti: poster/hero */
+
+    --container: 1180px; /* içerik genişliği: 12 sütunlu editoryal ölçek */
+    --header-h: 74px; /* header yüksekliği: sticky ofsetler ve scroll-margin buradan türer */
+    --ease: cubic-bezier(0.22, 0.9, 0.28, 1); /* tüm geçişlerde ortak yumuşama: hızlı çıkış, yavaş iniş */
+    --radius-pill: 999px; /* hap formu: çipler, nav bağlantıları, sayaçlar */
+}
+
+/* Aydınlık tema: aynı token adları, "kireçtaşı" karşılıkları. Bileşenler
+   değişken kullandığı için tek bir öznitelik değişimi yeterli. */
+html[data-theme='light'] {
+    /* "Kireçtaşı": sıcak, basılı dergi hissi */
+    --bg: #f3ecdf; /* sıcak kağıt zemini */
+    --bg-elev: #fbf7ee; /* kağıttan bir ton açık yüzey */
+    --surface: rgba(255, 255, 255, 0.66); /* beyaz cam: koyu temadaki kireçtaşı camın karşılığı */
+    --surface-strong: #fffdf7; /* hover'da neredeyse opak kağıt */
+    --surface-solid: #fffdf7; /* opak yüzey: aynı sıcak beyaz */
+    --border: rgba(22, 32, 29, 0.12); /* koyu mürekkep %12: açık zeminde ince çizgi */
+    --border-strong: rgba(22, 32, 29, 0.24); /* vurgulu kenar: iki kat koyu */
+
+    --text: #16201d; /* koyu deniz yeşili mürekkep: saf siyahtan daha sıcak */
+    --text-soft: #3b4a45; /* ikincil metin */
+    --muted: #6d7a74; /* üçüncül metin: kağıt üzerinde hâlâ AA sınırında */
+
+    --accent: #a8611f; /* altın, kağıt üstünde okunacak kadar koyulaştırılmış (bronz) */
+    --accent-2: #c2543b; /* mercan: açık zeminde kontrast için koyulaştırıldı */
+    --accent-3: #1f7a6a; /* deniz yeşili: metin olarak kullanılabilir koyuluk */
+    --accent-weak: rgba(168, 97, 31, 0.1); /* bronzun %10'u: zemin tonu */
+    --mint: #1f7a6a; /* mint, açık zeminde yeşilin koyu karşılığına döner */
+    --mint-weak: rgba(31, 122, 106, 0.1); /* aynı tonun %10 zemini */
+    --danger: #b8432d; /* kırmızı-mercan: açık zeminde okunur ton */
+    --danger-weak: rgba(184, 67, 45, 0.1); /* uyarı zemini */
+
+    --shadow-sm: 0 6px 18px -10px rgba(30, 26, 20, 0.28); /* siyah yerine kahverengi gölge: kağıt hissi */
+    --shadow-md: 0 22px 50px -28px rgba(40, 32, 20, 0.32); /* sıcak gölge, daha yumuşak */
+    --shadow-lg: 0 40px 90px -40px rgba(40, 32, 20, 0.38); /* derin ama sıcak gölge */
+}
+
+/* Tema değişimi tek karede olsun: renk geçişleri sırayla sürünmesin.
+   JS bu sınıfı iki kare boyunca ekler, sonra kaldırır. */
+html.is-theme-swap *,
+html.is-theme-swap *::before,
+html.is-theme-swap *::after {
+    transition: none !important; /* geçişleri anlık yapar: renkler aynı karede takas edilir */
+}
+
+/* ------------------------------- GENEL ---------------------------------- */
+html,
+body {
+    min-height: 100%; /* kısa içerikte bile zemin tüm ekranı kaplar */
+}
+
+body {
+    background: var(--bg); /* tema zemini */
+    color: var(--text); /* varsayılan metin rengi */
+    font-family: var(--font-sans); /* gövde fontu: display serif sadece başlıklarda */
+    font-size: 16px; /* taban ölçek: rem hesaplarının referansı */
+    line-height: 1.6; /* rahat okuma aralığı: uzun paragraflar için */
+    overflow-x: hidden; /* yatay taşmaları (dekor katmanları) kırpar */
+    -webkit-font-smoothing: antialiased; /* macOS'ta ince/kalın metin farkını dengeler */
+    text-rendering: optimizeLegibility; /* ligatür ve kerning'i açar */
+}
+
+::selection {
+    background: var(--accent); /* seçim vurgusu altın: site kimliğiyle aynı */
+    color: #160f03; /* sabit koyu mürekkep: altın üstünde okunur */
+}
+
+::-webkit-scrollbar {
+    width: 10px; /* ince ama kavranabilir dikey kaydırma çubuğu */
+    height: 10px; /* yatay çubuk (chip şeritleri) için aynı ölçü */
+}
+
+::-webkit-scrollbar-track {
+    background: transparent; /* ray görünmez: zemin rengi sızar */
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong); /* tutamak: tema çerçeve tonu, dikkat çekmez */
+    border-radius: 999px; /* hap formu: yumuşak tutamak */
+    border: 2px solid var(--bg); /* zemin renginde çerçeve: tutamak incelir, ray ile bütünleşir */
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-display); /* serif başlık: editoryal kimliğin taşıyıcısı */
+    font-weight: 600; /* 700 fazla ağır; serif 600 zaten dolgun */
+    line-height: 1.15; /* başlıklarda sıkı satır: blok halinde okunur */
+    letter-spacing: -0.012em; /* hafif sıkılaştırma: büyük puntoda derli toplu */
+}
+
+p {
+    text-wrap: pretty; /* satır sonlarında tek kelime kalmasını engeller (destekleyen tarayıcılar) */
+}
+
+.container {
+    width: 100%; /* dar ekranda tam genişlik */
+    max-width: var(--container); /* geniş ekranda 1180px'te durur */
+    margin-inline: auto; /* ortalar */
+    padding-inline: 24px; /* kenarlarda güvenli boşluk */
+}
+
+.site-main {
+    display: block; /* <main> için tutarlı blok davranışı */
+}
+
+/* Klavye kullanıcısı için ilk sekmede görünen "içeriğe atla" bağlantısı */
+.skip-link {
+    position: fixed; /* kaydırmadan bağımsız, hep aynı yerde */
+    top: -100px; /* ekran dışında başlar: fare kullanıcısını rahatsız etmez */
+    left: 16px; /* sol üstten hizalı */
+    z-index: 200; /* header'ın üstünde: odaklanınca görünür */
+    background: var(--accent); /* altın: dikkat çeken acil eylem */
+    color: #160f03; /* koyu mürekkep: yüksek kontrast */
+    padding: 10px 16px; /* dokunulabilir kutu */
+    border-radius: 10px; /* küçük yumuşak köşe */
+    font-weight: 600; /* yarı kalın: küçük kutuda okunur */
+    transition: top 0.2s var(--ease); /* yukarıdan kayarak girer */
+}
+
+.skip-link:focus {
+    top: 16px; /* odaklanınca görünür alana iner */
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent); /* klavye odağı: altın çerçeve, iki temada da görünür */
+    outline-offset: 3px; /* öğeden ayrık çizgi: okunurluk ve estetik */
+}
+
+/* Ortak etiketler ------------------------------------------------------- */
+/* Bölümlerin üstündeki küçük büyük harf etiket: "KEŞİF", "MOD" gibi. */
+.eyebrow {
+    display: inline-flex; /* ikon + metni tek satırda ortalar */
+    align-items: center; /* ikon ve metni dikeyde ortalar */
+    gap: 8px; /* ikon ile metin arası */
+    padding: 6px 11px; /* kompakt etiket kutusu */
+    border-radius: 5px; /* neredeyse keskin köşe: "damga" hissi */
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); /* altının %34'ü: ince, temaya duyarlı çerçeve */
+    background: var(--accent-weak); /* altının %12 zemini */
+    color: var(--accent); /* metin de altın: etiket dikkat çeker ama bağırmaz */
+    font-size: 0.68rem; /* küçük: yardımcı bilgi */
+    font-weight: 700; /* küçük boyutu telafi eden ağırlık */
+    letter-spacing: 0.16em; /* geniş aralık: büyük harfte ferah okunur */
+    text-transform: uppercase; /* etiket dili: bölüm başlığından ayrışır */
+}
+
+.eyebrow .icon {
+    width: 14px; /* etiket ölçeğine uygun küçük ikon */
+    height: 14px;
+}
+
+/* Başlıkta kelime vurgusu: gradyan metin, dekoratif ama okunur */
+.text-gradient {
+    background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 60%, var(--accent-3) 100%); /* altın → mercan → deniz yeşili: sayfanın renk hikayesi */
+    -webkit-background-clip: text; /* gradyanı metin şekline kırpar */
+    background-clip: text; /* standart özellik: Safari dışı tarayıcılar */
+    color: transparent; /* harflerin dolgusunu gradyana bırakır */
+}
+
+/* Canlı veri noktası: "şu an açık" sayısının yanındaki nabız */
+.pulse-dot {
+    width: 7px; /* küçük nokta: metinle yarışmaz */
+    height: 7px;
+    border-radius: 50%; /* daire */
+    background: var(--mint); /* canlı durum rengi */
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mint) 60%, transparent); /* animasyonun başlangıç halkası */
+    animation: pulse 2.4s ease-out infinite; /* genişleyip sönen halka: canlılık sinyali */
+}
+
+/* ------------------------------- HEADER --------------------------------- */
+.site-header {
+    position: sticky; /* kaydırırken üstte kalır: gezinme erişilebilir */
+    top: 0; /* üst kenara yapışır */
+    z-index: 60; /* içeriğin üstünde, modal/skip-link'in altında */
+    border-bottom: 1px solid var(--border); /* içerikten ince çizgiyle ayrılır */
+    background: color-mix(in srgb, var(--bg) 76%, transparent); /* zeminin %76'sı: arkası hafifçe görünür */
+    backdrop-filter: blur(20px) saturate(140%); /* cam efekti: kaydırılan içerik bulanık sızar */
+    -webkit-backdrop-filter: blur(20px) saturate(140%); /* Safari karşılığı */
+}
+
+.site-header__inner {
+    height: var(--header-h); /* sabit yükseklik: sticky ofsetler buradan hesaplanır */
+    display: flex; /* marka | nav | aksiyonlar tek satırda */
+    align-items: center; /* header öğelerini dikeyde ortalar */
+    gap: 24px; /* bölümler arası nefes */
+}
+
+/* Marka bloğu: işaret + "nereye." kelime markası */
+.brand {
+    display: inline-flex; /* işaret ile kelime markasını tek satırda dizer */
+    align-items: center; /* işaret ile yazıyı dikeyde ortalar */
+    gap: 11px; /* işaret ile yazı arası */
+    font-family: var(--font-display); /* serif kelime markası: editoryal kimlik */
+    font-weight: 600; /* serif kelime markası: dolgun ama ağır değil */
+    font-size: 1.45rem; /* header'da okunur ama nav'ı ezmeyen boyut */
+    letter-spacing: -0.02em; /* kelime markasında sıkı aralık */
+    color: var(--text); /* metin rengi: tema ile uyumlu */
+    flex: none; /* daralmada küçülmesin */
+}
+
+.brand__mark {
+    width: 40px; /* daire işaret: header yüksekliğine rahat sığar */
+    height: 40px;
+    display: grid; /* ikonu iki eksende ortalar */
+    place-items: center;
+    border-radius: 50%; /* yuvarlak mühür formu */
+    background: var(--accent-weak); /* altının %12 zemini */
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent); /* altın çerçeve: mühür kenarı */
+    color: var(--accent); /* ikon altın */
+    box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--surface-solid) 60%, transparent); /* iç halka: işareti çift çerçeveli "damga" yapar */
+}
+
+.brand__mark .icon {
+    width: 22px; /* 40px daire içinde dengeli ikon */
+    height: 22px;
+}
+
+.brand__dot {
+    color: var(--accent); /* "nereye." sonundaki nokta altın: marka vurgusu */
+}
+
+.site-nav {
+    display: flex; /* bağlantıları yatay sırada dizer */
+    align-items: center; /* bağlantıları dikeyde ortalar */
+    gap: 4px; /* bağlantılar arası çok küçük boşluk: hap dolguları zaten ayırır */
+    margin-inline: auto; /* marka ile aksiyonlar arasında ortalanır */
+}
+
+.site-nav__link {
+    position: relative; /* aktif noktanın (::before) konum referansı */
+    padding: 9px 14px; /* hap formuna uygun boşluk */
+    border-radius: var(--radius-pill); /* tam yuvarlak: hap */
+    color: var(--muted); /* pasif: geri planda */
+    font-size: 0.88rem; /* nav ölçeği: gövdeden küçük */
+    font-weight: 500; /* orta ağırlık: nav metni */
+    transition: color 0.2s var(--ease), background 0.2s var(--ease); /* hover'da renk + zemin yumuşak geçer */
+}
+
+.site-nav__link:hover {
+    color: var(--text); /* metin canlanır */
+    background: var(--surface); /* hafif cam zemin: tıklanabilir alan görünür olur */
+}
+
+.site-nav__link.is-active {
+    color: var(--text); /* aktif sayfa: tam kontrast */
+    background: var(--surface); /* seçili olduğu zeminle belli */
+}
+
+.site-nav__link.is-active::before {
+    content: ''; /* sol taraftaki küçük aktif nokta */
+    width: 5px; /* nokta çapı: küçük ama fark edilir */
+    height: 5px;
+    border-radius: 50%; /* daire */
+    background: var(--accent); /* altın: aktif sayfa işareti */
+    position: absolute; /* hap içinde serbest konumlanır */
+    left: 4px; /* metnin soluna yakın */
+    top: 50%; /* dikeyde ortalanır */
+    transform: translateY(-50%); /* kendi yüksekliğinin yarısı kadar yukarı: gerçek orta */
+}
+
+.site-header__actions {
+    display: flex; /* düğmeleri yatay sırada dizer */
+    align-items: center; /* düğmeleri dikeyde ortalar */
+    gap: 8px; /* tema + admin + favori düğmeleri arası */
+    margin-left: auto; /* sağ kenara yaslanır */
+}
+
+/* Tema düğmesi: aynı butonda iki ikon, yalnızca biri görünür */
+.theme-icon--sun {
+    display: none; /* koyu temada güneş gizli */
+}
+
+html[data-theme='light'] .theme-icon--moon {
+    display: none; /* açık temada ay gizli */
+}
+
+html[data-theme='light'] .theme-icon--sun {
+    display: block; /* açık temada güneş görünür: "koyuya geç" ipucu */
+}
+
+/* Favori sayacı: ikon düğmesinin köşesinde rozet */
+.fav-count {
+    position: absolute; /* ikon düğmesine göre köşeye yerleşir */
+    top: -2px; /* köşeden hafifçe taşar */
+    right: -2px;
+    min-width: 17px; /* tek hanede daire, çok hanede genişler */
+    height: 17px;
+    padding: 0 4px; /* iki hanede yatay nefes */
+    border-radius: 999px; /* hap rozet */
+    background: var(--accent); /* altın zemin: en küçük alanda bile okunur */
+    color: #1a1206; /* sabit koyu mürekkep: altın üstünde yüksek kontrast */
+    font-size: 0.66rem; /* rozet metni çok küçük */
+    font-weight: 700; /* küçük boyutu telafi eder */
+    display: grid; /* rakamı ortalar */
+    place-items: center;
+    line-height: 1; /* rozet yüksekliğini şişirmez */
+}
+
+/* -------------------------------- HERO ---------------------------------- */
+.hero {
+    position: relative; /* dekoratif konumlandırma için referans */
+    padding: clamp(48px, 7vw, 92px) 0 clamp(32px, 4vw, 52px); /* üst boşluk ekranla büyür: ferah giriş */
+}
+
+.hero__inner {
+    display: grid; /* iki sütun: metin solda, poster sağda */
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); /* metin biraz daha geniş: başlık nefes alır, minmax taşmayı önler */
+    align-items: center; /* poster ile metin bloğu dikeyde ortalanır */
+    gap: 40px; /* iki sütun arası geniş boşluk */
+}
+
+.hero__copy {
+    max-width: 620px; /* satır uzunluğunu okunur aralıkta tutar */
+}
+
+.hero__title {
+    margin: 22px 0 20px; /* eyebrow ile lead arasında dengeli boşluk */
+    font-size: clamp(2.7rem, 6vw, 4.7rem); /* ekranla ölçeklenen iri başlık: mobilde de taşmaz */
+    line-height: 0.98; /* 1'in altında: serif başlıkta sıkı, afiş etkisi */
+    letter-spacing: -0.035em; /* büyük puntoda belirgin sıkılaştırma */
+    font-weight: 600; /* serif başlıkta dolgun ama ağır değil */
+}
+
+/* Başlıktaki "nereye" kelimesi editoryal bir vurgu alır */
+.hero__title em {
+    font-style: italic; /* serif italik: el yazısı/dergi vurgusu */
+    font-weight: 500; /* italikte 600 fazla koyu görünür */
+    color: var(--accent); /* gradyan desteklemeyen tarayıcılar için yedek renk */
+    background: linear-gradient(100deg, var(--accent), var(--accent-2)); /* altın → mercan geçişi */
+    -webkit-background-clip: text; /* gradyanı harflere kırpar */
+    background-clip: text; /* standart özellik: Safari dışı tarayıcılar */
+    -webkit-text-fill-color: transparent; /* Safari'de gradyanı görünür kılmak için dolguyu şeffaf yapar */
+}
+
+.hero__lead {
+    max-width: 50ch; /* ~50 karakter: uzun paragrafta ideal okuma ölçüsü */
+    color: var(--text-soft); /* ikincil ton: başlıktan sonra sakinleşir */
+    font-size: clamp(1rem, 1.3vw, 1.12rem); /* geniş ekranda hafif büyür */
+    line-height: 1.7; /* açıklama metni için rahat aralık */
+}
+
+/* Hero altındaki sayaçlar: "19 mekan · 6 şehir · 6 mod" */
+.hero__meta {
+    display: flex; /* sayaçları tek satırda dizer */
+    flex-wrap: wrap; /* dar ekranda alt satıra akar */
+    align-items: center; /* sayaçları dikeyde ortalar */
+    gap: 10px 22px; /* satır arası 10px, öğe arası 22px: ayırıcı noktaya yer bırakır */
+    margin: 26px 0 30px; /* lead ile CTA arasında nefes */
+    color: var(--muted); /* sayaç etiketleri ikincil */
+    font-size: 0.82rem; /* küçük yardımcı metin */
+}
+
+.hero__meta span {
+    position: relative; /* ::before ayırıcısının konum referansı */
+    display: inline-flex; /* sayı ve etiket tek satırda kalır */
+    align-items: baseline; /* sayı ile etiket taban çizgisinde hizalanır */
+    gap: 6px; /* sayı ile etiket arası */
+}
+
+.hero__meta span + span::before {
+    content: ''; /* öğeler arasındaki küçük ayırıcı nokta */
+    position: absolute; /* öğeye göre konumlanır */
+    left: -12px; /* önceki öğe ile aradaki boşluğun ortasına denk gelir */
+    top: 50%; /* dikey orta nokta */
+    width: 3px; /* minik nokta: dikkat dağıtmaz */
+    height: 3px;
+    border-radius: 50%; /* tam daire: ayırıcı nokta */
+    background: var(--border-strong); /* çerçeve tonu: nötr ayırıcı */
+    transform: translateY(-50%); /* dikey ortalama */
+}
+
+.hero__meta strong {
+    color: var(--text); /* sayı: en yüksek kontrast */
+    font-family: var(--font-display); /* serif rakamlar: sayaçlara karakter verir */
+    font-size: 1.15rem; /* etiketten büyük: sayı öne çıkar */
+    font-weight: 600; /* serif rakam: sayıyı belirginleştirir */
+}
+
+/* "Şimdi açık" sayacı: canlı veri olduğunu rengiyle belli eder */
+.hero__meta-open strong {
+    color: var(--mint); /* mint: gerçek zamanlı/açık durum kodu */
+}
+
+.hero__cta {
+    display: flex; /* CTA düğmelerini yatay dizer */
+    flex-wrap: wrap; /* dar ekranda düğmeler alt alta */
+    gap: 12px; /* iki CTA arası */
+}
+
+/* ---------------------------- HERO POSTERİ ------------------------------ */
+/* "Günün rotası" posteri: ürünün ne yaptığını tek bakışta anlatan
+   basılı bilet/afiş hissi. Jenerik 3B kartlardan bilinçli olarak uzak. */
+.hero__poster {
+    position: relative; /* posterin dekoratif katmanları için referans */
+    display: flex; /* posteri esnek kutuda ortalar */
+    justify-content: center; /* poster sütun içinde ortalanır */
+    padding: 12px 0; /* üst/alt nefes: gölge kırpılmasın */
+}
+
+/* Bilet formu: hafif eğik, kağıt dokulu kart. Eğim (-1.4deg) "masaya
+   bırakılmış bilet" hissi verir; dikey ızgara hissini kırar. */
+.poster {
+    position: relative; /* ::before perforasyon çizgisi için referans */
+    z-index: 1; /* güneş lekesinin (z-index 0) üstünde */
+    width: min(100%, 430px); /* sütuna sığar, 430px'i geçmez */
+    padding: 24px 26px 20px; /* geniş yatay, dar alt: bilet oranı */
+    border: 1px solid var(--border-strong); /* belirgin çerçeve: basılı kenar */
+    border-radius: 6px; /* neredeyse keskin köşe: kağıt, UI kartı değil */
+    background: /* iki katman: ışık gradyanı + yarı saydam yüzey */
+        linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 55%), /* sol üstten sıcak ışık: kağıt üzerine vuran güneş */
+        color-mix(in srgb, var(--surface-solid) 88%, transparent); /* yarı saydam katı yüzey: dekor hafifçe sızar */
+    box-shadow: var(--shadow-lg); /* derin gölge: posteri zeminden kaldırır */
+    transform: rotate(-1.4deg); /* hafif eğim: elle bırakılmış his */
+}
+
+/* Biletin alt kısmındaki perforasyon çizgisi */
+.poster::before {
+    content: ''; /* koparma çizgisi: bilet metaforu */
+    position: absolute; /* bilete göre konumlanır */
+    left: 16px; /* kenarlardan içeride: gerçek bilet gibi */
+    right: 16px;
+    bottom: 68px; /* alt bilgi şeridinin hemen üstünde */
+    border-top: 1px dashed var(--border-strong); /* kesikli çizgi: perforasyon */
+}
+
+/* Posterin sağ üst köşesindeki güneş/mühür ışığı */
+.poster__sun {
+    position: absolute; /* posterin köşesine serbest yerleşir */
+    top: -70px; /* kadraj dışına taşar: sadece yayı görünür */
+    right: -60px;
+    width: 210px; /* sabit boyut: poster ölçeğine oranlı */
+    height: 210px;
+    border-radius: 50%; /* dairesel ışık */
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 66%); /* merkezde altın, dışta çözünür */
+    filter: blur(18px); /* yumuşak leke: sert kenar yok */
+    pointer-events: none; /* poster içeriğini engellemez */
+    z-index: 0; /* posterin arkasında */
+}
+
+.poster__head {
+    display: flex; /* başlık şeridini tek satırda dizer */
+    align-items: center;
+    justify-content: space-between; /* tarih solda, etiket sağda */
+    gap: 12px; /* tarih ile etiket arası nefes */
+    padding-bottom: 14px; /* çizgiye kadar nefes */
+    border-bottom: 1px solid var(--border); /* bilet başlığını gövdeden ayırır */
+    color: var(--muted); /* teknik bilgi: sessiz ton */
+    font-family: var(--font-mono); /* mono: damga/bilet yazısı hissi */
+    font-size: 0.66rem; /* küçük: yardımcı bilgi */
+    letter-spacing: 0.18em; /* geniş aralık: büyük harf etiket okunurluğu */
+    text-transform: uppercase; /* bilet başlığı büyük harf: damga dili */
+}
+
+.poster__route {
+    display: grid; /* durakları tek sütunda alt alta dizer */
+    gap: 16px; /* duraklar arası: rota çizgisi bu boşlukta görünür */
+    padding: 22px 0; /* üst/alt nefes */
+}
+
+.poster__stop {
+    position: relative; /* rota çizgisinin (::after) konum referansı */
+    display: grid; /* iki sütunlu ızgara */
+    grid-template-columns: 34px minmax(0, 1fr); /* sabit daire + esnek metin; minmax taşmayı önler */
+    align-items: center; /* daire ve metin dikeyde ortalanır */
+    gap: 13px; /* daire ile metin arası */
+}
+
+/* Duraklar arasındaki kesikli rota çizgisi */
+.poster__stop:not(:last-child)::after {
+    content: ''; /* sadece son durak hariç: rota aşağı devam eder */
+    position: absolute; /* durağa göre konumlanır */
+    left: 16px; /* 34px'lik dairenin merkezine hizalanır */
+    top: 34px; /* dairenin altından başlar */
+    height: 16px; /* gap kadar uzanır: bir sonraki daireye değer */
+    border-left: 1px dashed color-mix(in srgb, var(--accent) 48%, transparent); /* yarım ton altın: rota çizgisi */
+}
+
+.poster__dot {
+    width: 34px; /* durak numarası dairesi */
+    height: 34px;
+    display: grid; /* numarayı daire içinde ortalar */
+    place-items: center;
+    border-radius: 50%; /* yuvarlak durak işareti */
+    border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent); /* altın çerçeve */
+    background: var(--accent-weak); /* altının %12 zemini */
+    color: var(--accent); /* numara altın */
+    font-family: var(--font-mono); /* mono rakam: harita lejantı hissi */
+    font-size: 0.68rem; /* küçük: daireye sığar */
+    font-weight: 700; /* küçük boyutu telafi eder */
+}
+
+.poster__stop strong {
+    display: block; /* mekan adı kendi satırında */
+    font-family: var(--font-display); /* serif mekan adı: editoryal */
+    font-size: 1rem; /* bilet gövdesinin ana metni */
+    font-weight: 600; /* serif mekan adı: yarı kalın */
+    line-height: 1.25; /* iki satırda sıkı durur */
+}
+
+.poster__stop em {
+    display: block; /* açıklama alt satırda */
+    margin-top: 2px; /* addan çok az ayrılır */
+    color: var(--muted); /* ikincil bilgi (tür/şehir) */
+    font-style: normal; /* em italikini kapat: düz okunur */
+    font-size: 0.76rem; /* küçük yardımcı metin */
+    line-height: 1.4; /* iki satırda rahat aralık */
+}
+
+.poster__foot {
+    display: flex; /* marka ile pusulayı iki uca yaslar */
+    align-items: center; /* marka ve pusulayı dikeyde ortalar */
+    justify-content: space-between; /* kelime markası solda, pusula sağda */
+    padding-top: 14px; /* perforasyon çizgisinden sonra nefes */
+    border-top: 1px dashed var(--border-strong); /* bilet alt bandını ayırır */
+}
+
+.poster__brand {
+    font-family: var(--font-display); /* serif kelime markası */
+    font-size: 1.3rem; /* bilet altında küçük logo */
+    font-weight: 600; /* kelime markasıyla aynı ağırlık */
+    letter-spacing: -0.02em; /* küçük puntoda sıkı aralık */
+}
+
+.poster__compass {
+    color: var(--accent); /* pusula ikonu altın: yön/keşif vurgusu */
+}
+
+.poster__compass .icon {
+    width: 24px; /* alt bilgi bandına uygun ikon */
+    height: 24px;
+}
+
+/* Posterin üzerine basılmış yuvarlak "onay" mührü */
+.poster__stamp {
+    position: absolute; /* postere göre konumlanır */
+    left: 4%; /* posterin sol köşesine yakın, dışına taşar */
+    bottom: 8%;
+    z-index: 3; /* posterin ve içeriğinin üstünde: damga gerçekten "basılmış" görünür */
+    display: grid; /* mühür metnini ortalayan ızgara */
+    place-items: center; /* iki eksende ortalama */
+    width: 82px; /* mühür çapı */
+    height: 82px;
+    border-radius: 50%; /* yuvarlak damga */
+    border: 2px double color-mix(in srgb, var(--accent-2) 78%, transparent); /* çift çizgi: lastik mühür dokusu */
+    color: var(--accent-2); /* mercan: altın zeminden ayrışan damga */
+    font-family: var(--font-mono); /* mono: mühür yazısı */
+    font-size: 0.58rem; /* çok küçük: daireye sığar */
+    font-weight: 700; /* küçük mühür yazısı: kalın */
+    letter-spacing: 0.14em; /* büyük harfte ferah */
+    text-align: center; /* iki satırlı mühür metni ortalanır */
+    line-height: 1.3; /* iki satırlı mühür metni sıkı durur */
+    transform: rotate(-14deg); /* elle basılmış gibi çarpık */
+    opacity: 0.82; /* hafif soluk: baskı mürekkebi */
+    background: color-mix(in srgb, var(--bg) 40%, transparent); /* yarı saydam zemin: altındaki metni tamamen kapatmaz */
+}
+
+/* ------------------------------- KEŞİF ---------------------------------- */
+.explorer {
+    padding: 24px 0 clamp(56px, 8vw, 92px); /* bölüm altı ekranla büyür: ritim */
+    scroll-margin-top: calc(var(--header-h) + 12px); /* sticky header linkin üstünü kapatmasın */
+}
+
+/* --------------------------- KARAR KONSOLU ------------------------------ */
+/* Sayfanın kalbi: mod + filtre + sonuçların toplandığı panel. */
+.console {
+    position: relative; /* üst vurgu çizgisi (::before) için referans */
+    padding: clamp(20px, 3vw, 30px); /* ekranla ölçeklenen iç boşluk */
+    border: 1px solid var(--border); /* ince panel çerçevesi */
+    border-radius: var(--radius-xl); /* büyük yumuşak köşe: konsol kabuğu */
+    background: /* ışık gradyanı + yarı saydam yüzey */
+        radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%), /* sol üstte çok hafif altın ışık */
+        color-mix(in srgb, var(--surface-solid) 58%, transparent); /* yarı saydam katı yüzey: cam etkisi */
+    backdrop-filter: blur(16px); /* arkadaki dekor bulanık sızar: derinlik */
+    box-shadow: var(--shadow-md); /* paneli sayfadan ayıran orta gölge */
+}
+
+/* Konsolun üstünde ince bir vurgu çizgisi */
+.console::before {
+    content: ''; /* dekoratif üst çizgi */
+    position: absolute; /* konsol çerçevesine göre konumlanır */
+    top: -1px; /* çerçevenin tam üstüne oturur */
+    left: 30px; /* sol köşeden içeride: hizalı başlangıç */
+    width: 84px; /* kısa çizgi: imza gibi, çerçeveyi dolaşmaz */
+    height: 2px;
+    border-radius: 2px; /* uçları yumuşatır */
+    background: linear-gradient(90deg, var(--accent), transparent); /* soldan altın, sağa doğru söner */
+}
+
+.console__head {
+    display: flex; /* başlık ve rozetleri yatay dizer */
+    align-items: flex-start; /* başlık bloğu ile rozetler üstten hizalanır */
+    justify-content: space-between; /* başlık solda, rozetler sağda */
+    gap: 20px; /* başlık bloğu ile rozetler arası */
+    margin-bottom: 20px; /* mod ızgarasından ayırır */
+}
+
+/* Sağ üstteki iki rozet: aday sayısı + gerçek saatten gelen "açık" sayısı */
+.console__pills {
+    display: flex; /* rozetleri yatay sırada dizer */
+    align-items: center; /* rozetleri dikeyde ortalar */
+    flex-wrap: wrap; /* dar ekranda rozetler alt satıra */
+    justify-content: flex-end; /* sağa yaslı */
+    gap: 8px; /* rozetler arası sıkı ritim */
+    flex: none; /* başlık uzasa da rozetler sıkışmaz */
+}
+
+/* "Şu an açık" rozeti: mint kenar ve zemin, canlı veri göstergesi */
+.live-pill {
+    display: inline-flex; /* nokta + metni hap içinde hizalar */
+    align-items: center;
+    gap: 7px; /* nokta ile metin arası */
+    padding: 6px 11px; /* hap ölçüsü */
+    border-radius: 999px; /* tam yuvarlak */
+    border: 1px solid color-mix(in srgb, var(--mint) 32%, transparent); /* yarım ton mint çerçeve */
+    background: color-mix(in srgb, var(--mint) 10%, transparent); /* %10 mint zemin: yumuşak */
+    color: var(--mint); /* metin mint: durumu renkle kodlar */
+    font-size: 0.72rem; /* küçük rozet metni */
+    font-weight: 600; /* küçük rozet metni: yarı kalın */
+    white-space: nowrap; /* "12 açık" kırılmasın */
+}
+
+.live-pill__dot {
+    width: 6px; /* küçük canlılık noktası */
+    height: 6px;
+    border-radius: 50%; /* tam daire: nokta formu */
+    background: var(--mint); /* mint: canlı */
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mint) 55%, transparent); /* pulse animasyonunun başlangıcı */
+    animation: pulse 2.2s ease-out infinite; /* rozetten biraz daha hızlı nabız: dikkat çeker */
+}
+
+.console__head h2 {
+    margin: 12px 0 6px; /* eyebrow'dan sonra nefes, açıklamaya yakın */
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem); /* panel başlığı: ekranla ölçeklenir */
+}
+
+.console__head p {
+    color: var(--muted); /* başlık altı açıklama: ikincil */
+    font-size: 0.92rem; /* gövdeden bir tık küçük */
+    max-width: 56ch; /* satır uzunluğunu sınırlar: rozetlere yer bırakır */
+}
+
+/* ------------------------------ MOD IZGARASI ---------------------------- */
+/* auto-fit + minmax: sütun sayısı kapsayıcıya göre kendiliğinden uyum sağlar;
+   ekstra medya sorgusu gerekmeden 6 mod tek satıra sığar. */
+.mood-grid {
+    display: grid; /* mod kartlarını ızgaraya dizer */
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); /* en az 148px: mod adı + emoji tek satırda kalır */
+    gap: 10px; /* kartlar arası sıkı ritim */
+    margin-bottom: 20px; /* filtre çubuğundan ayırır */
+}
+
+/* ------------------------------- FİLTRE ÇUBUĞU -------------------------- */
+.filter-bar {
+    display: grid; /* iki bloklu filtre düzeni kurar */
+    /* Şehir çipleri (7 adet) tek satırda kalsın diye sol sütun biraz
+       daha geniş; tür çipleri zaten kısa. */
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr); /* 1.3fr / 0.85fr: şehir 30 çipine daha çok yer */
+    gap: 18px 26px; /* satır arası 18px, bloklar arası 26px */
+    padding-top: 18px; /* çizgiden sonra nefes */
+    border-top: 1px solid var(--border); /* mod ızgarasından ince ayırıcı */
+    margin-bottom: 22px; /* sonuç alanından ayırır */
+}
+
+.filter-block {
+    display: flex; /* etiket ve çipleri dikey yığar */
+    flex-direction: column; /* etiket üstte, çipler altta */
+    gap: 9px; /* etiket ile çipler arası */
+    min-width: 0; /* grid içinde taşma yerine daralabilmesi için */
+}
+
+.filter-block--inline {
+    grid-column: 1 / -1; /* her iki sütunu da kaplar: tam satır */
+    display: grid; /* dört öğeyi tek satırda dizer */
+    grid-template-columns: auto minmax(0, 1fr) auto auto; /* etiket | çipler | düğme | düğme */
+    align-items: center; /* çip, etiket ve düğmeler aynı eksende */
+    gap: 14px; /* öğeler arası nefes payı */
+}
+
+.filter-block__label {
+    display: inline-flex; /* ikon ile etiketi hizalar */
+    align-items: center; /* ikon ile etiketi dikeyde ortalar */
+    gap: 7px; /* ikon ile etiket arası */
+    color: var(--muted); /* etiket: sessiz ton */
+    font-size: 0.68rem; /* büyük harf etiket ölçeği */
+    font-weight: 700; /* küçük boyutu telafi eder */
+    letter-spacing: 0.14em; /* geniş aralık: okunur etiket */
+    text-transform: uppercase; /* etiket dili: büyük harf */
+}
+
+.filter-block__label .icon {
+    width: 14px; /* etiket ölçeğine uygun ikon */
+    height: 14px;
+    color: var(--accent); /* ikon altın: etikete kimlik katar */
+}
+
+/* ------------------------------ NEDEN ŞERİDİ ---------------------------- */
+/* Güven şeridi: üç-dört kısa gerekçe, konsolun hemen altında. */
+.why-strip {
+    padding: 26px 0; /* dikey nefes */
+    border-top: 1px solid var(--border); /* üstten ince ayırıcı */
+    border-bottom: 1px solid var(--border); /* alttan ince ayırıcı */
+    background: color-mix(in srgb, var(--surface-solid) 34%, transparent); /* %34 yüzey: sayfadan hafif ayrışan bant */
+}
+
+.why-strip__inner {
+    display: flex; /* başlık ve listeyi yatay dizer */
+    align-items: center; /* başlık ve listeyi dikeyde ortalar */
+    flex-wrap: wrap; /* dar ekranda alt satıra akar */
+    gap: 16px 30px; /* satır arası 16px, öğe arası 30px */
+}
+
+.why-strip__lead {
+    flex: none; /* başlık sıkışmaz */
+    color: var(--text); /* en yüksek kontrast: şeridin başlığı */
+    font-family: var(--font-display); /* serif: bölüm başlığı dili */
+    font-size: 1.08rem; /* bölüm başlığı ölçeği */
+    font-weight: 600; /* serif 600: dolgun ama ağır değil */
+    letter-spacing: -0.01em; /* hafif sıkı: başlık bloğu derli toplu */
+}
+
+.why-strip__list {
+    display: grid; /* gerekçeleri ızgarada dizer */
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* dört gerekçe yan yana */
+    gap: 18px 26px; /* satır arası 18px, sütun arası 26px */
+    flex: 1; /* kalan genişliği doldurur */
+    min-width: 0; /* daralabilmesi için */
+}
+
+.why-strip__list li {
+    display: flex; /* ikon ile metni yan yana koyar */
+    align-items: flex-start; /* ikon metnin ilk satırına hizalanır */
+    gap: 9px; /* ikon ile metin arası */
+    color: var(--muted); /* açıklama ikincil */
+    font-size: 0.8rem; /* küçük: dört öğe yan yana sığsın */
+    line-height: 1.45; /* iki satırda rahat okunur */
+}
+
+.why-strip__list .icon {
+    width: 30px; /* ikon kutusu: kare rozet */
+    height: 30px;
+    padding: 7px; /* ikonu kutu içinde ortalar (30 - 2*7 = 16px çizim alanı) */
+    border-radius: 9px; /* küçük yumuşak kare */
+    background: color-mix(in srgb, var(--accent-3) 12%, transparent); /* deniz yeşilinin %12'si: güven/rota tonu */
+    border: 1px solid color-mix(in srgb, var(--accent-3) 24%, transparent); /* aynı tonun ince çerçevesi */
+    color: var(--accent-3); /* ikon deniz yeşili */
+    flex: none; /* metin uzasa da ikon ezilmez */
+}
+
+.why-strip__list strong {
+    display: block; /* başlık kendi satırında */
+    margin-bottom: 1px; /* açıklamaya çok yakın: tek blok gibi */
+    color: var(--text); /* başlık: yüksek kontrast */
+    font-size: 0.85rem; /* açıklamadan bir tık büyük */
+    font-weight: 600; /* başlık: açıklamadan ayrışır */
+}
+
+/* Oyun/plan alanı: iki panel yan yana (çark + gün planı) */
+.play-grid {
+    display: grid; /* iki paneli yan yana kurar */
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); /* plan paneli biraz daha geniş: içeriği daha yoğun */
+    gap: 24px; /* paneller arası nefes */
+    align-items: stretch; /* iki panel aynı yükseklikte: taban çizgileri hizalı */
+}
+
+/* ------------------------------- FOOTER --------------------------------- */
+.site-footer {
+    border-top: 1px solid var(--border); /* içerikten ince ayırıcı */
+    background: color-mix(in srgb, var(--bg-elev) 65%, transparent); /* yükseltilmiş yüzeyin %65'i: footer hafifçe ayrışır */
+    padding: 48px 0 26px; /* üst geniş, alt dar: sayfa sonu hissi */
+}
+
+.site-footer__top {
+    display: grid; /* marka + iki bağlantı sütunu */
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 0.8fr)); /* marka sütunu geniş, iki bağlantı sütunu dar */
+    gap: 32px; /* sütunlar arası geniş boşluk */
+}
+
+.brand--footer {
+    margin-bottom: 14px; /* marka ile açıklama arası */
+}
+
+.site-footer__brand p {
+    color: var(--muted); /* footer açıklaması ikincil */
+    font-size: 0.88rem; /* gövdeden bir tık küçük: destekleyici metin */
+    line-height: 1.7; /* çok satırlı metinde rahat aralık */
+    max-width: 34ch; /* kısa ölçü: sütun fazla uzamasın */
+}
+
+.site-footer__col h4 {
+    font-size: 0.76rem; /* sütun başlığı: küçük etiket */
+    letter-spacing: 0.14em; /* geniş aralık: büyük harf okunurluğu */
+    text-transform: uppercase; /* sütun başlığı büyük harf */
+    color: var(--muted); /* başlık sessiz: bağlantılar öne çıksın */
+    margin-bottom: 14px; /* başlık altı nefes */
+    font-weight: 600; /* küçük etiket: yarı kalın */
+}
+
+/* Footer bağlantı/butonları: düğme görünümlü metin, tam satır tıklanabilir */
+.site-footer__col a,
+.site-footer__col span,
+.site-footer__col button {
+    display: block; /* alt alta dizer */
+    width: 100%; /* tam satır: tıklama alanı geniş */
+    padding: 4px 0; /* satırlar arası dokunma payı */
+    color: var(--text-soft); /* ikincil metin tonu */
+    font-size: 0.88rem; /* bağlantılar gövdeyle uyumlu, hafif küçük */
+    text-align: left; /* <button> varsayılan ortalamasını düzeltir */
+    transition: color 0.2s var(--ease); /* hover'da renk yumuşak değişir */
+}
+
+.site-footer__col a:hover,
+.site-footer__col button:hover {
+    color: var(--accent); /* hover: altın vurgu */
+}
+
+.site-footer__col .site-footer__muted {
+    color: var(--muted); /* pasif/ikincil öğe: bağlantı değil */
+    font-size: 0.82rem; /* pasif öğe: bir tık daha küçük */
+}
+
+.site-footer__bottom {
+    display: flex; /* iki ucu yaslar: telif solda, bağlantılar sağda */
+    align-items: center; /* telif ve bağlantıları dikeyde ortalar */
+    justify-content: space-between; /* telif solda, bağlantılar sağda */
+    flex-wrap: wrap; /* dar ekranda alt satıra */
+    gap: 10px; /* dar ekranda sarınca satır aralığı */
+    margin-top: 34px; /* üst bloklardan ayırır */
+    padding-top: 20px; /* çizgiden sonra nefes */
+    border-top: 1px solid var(--border); /* alt bant ayırıcısı */
+    color: var(--muted); /* telif metni ikincil */
+    font-size: 0.8rem; /* küçük telif metni */
+}
+
+/* ------------------------------ DUYARLI -------------------------------- */
+/* 1024px: hero iki sütundan tek sütuna düşer, poster metnin altına iner. */
+@media (max-width: 1024px) {
+    .hero__inner {
+        grid-template-columns: 1fr; /* tek sütun: başlık tam genişlik */
+        gap: 20px; /* metin ile poster arası sıkı */
+    }
+
+    .hero__poster {
+        order: 2; /* poster metinden sonra gelir: önce mesaj okunur */
+        width: 100%; /* sütunu doldurur */
+        max-width: 470px; /* ama poster ölçüsünde kalır */
+        margin-inline: auto; /* ortalanır */
+    }
+
+    .play-grid {
+        grid-template-columns: 1fr; /* çark ve plan alt alta */
+    }
+}
+
+/* 860px: tablet — nav gizlenir, filtre çubuğu tek sütuna iner. */
+@media (max-width: 860px) {
+    .site-nav {
+        display: none; /* yatay nav sığmaz: mobil menü devralır */
+    }
+
+    .filter-bar {
+        grid-template-columns: 1fr; /* filtre blokları alt alta */
+        gap: 16px; /* bloklar arası boşluk daralır */
+    }
+
+    .filter-block--inline {
+        /* Mobil/tablet: etiket ve bütçe çipleri tam satır, iki açma
+           düğmesi yan yana. Tek sütunda 900 px'lik düğmeler oluşuyordu. */
+        grid-template-columns: auto auto; /* iki düğme yan yana */
+        justify-content: start; /* içerik sola yaslı: düğmeler ortada yüzmaz */
+        gap: 10px; /* iki düğme arası sıkı */
+    }
+
+    .filter-block--inline .filter-block__label,
+    .filter-block--inline .chips {
+        grid-column: 1 / -1; /* etiket ve çipler tam satırı kaplar */
+    }
+
+    .why-strip__inner {
+        flex-direction: column; /* başlık üstte, liste altta */
+        align-items: flex-start; /* başlık ve liste soldan hizalanır */
+        gap: 14px; /* başlık ile liste arası sıkı */
+    }
+
+    .why-strip__list {
+        width: 100%; /* liste tam genişlik */
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* dört öğe 2x2 dizilir */
+    }
+
+    .site-footer__top {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* marka + 2 sütun → 2 sütun */
+    }
+}
+
+/* 640px: telefon — boşluklar daralır, poster gizlenir, modlar 2 sütun. */
+@media (max-width: 640px) {
+    .container {
+        padding-inline: 18px; /* kenar boşluğu azalır: içerik genişler */
+    }
+
+    .hero {
+        padding-top: 40px; /* küçük ekranda daha az üst boşluk */
+    }
+
+    .hero__title {
+        font-size: clamp(2.4rem, 11vw, 3.2rem); /* vw tabanlı: tek kelime taşmaz */
+    }
+
+    .hero__poster {
+        display: none; /* mobilde poster yer kaplamasın: mesaj ve CTA öne çıksın */
+    }
+
+    /* Mobilde mod seçimi iki sütuna düşer: tek sütun altı düğmeyle
+       gereksiz yere uzuyordu. Açıklamalar gizlenir, ad + emoji kalır. */
+    .mood-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* sabit 2 sütun */
+        gap: 8px; /* dar ekranda daha sıkı */
+    }
+
+    .mood-btn {
+        padding: 10px 12px 10px 15px; /* sol 15px: 3px'lik renk şeridine yer */
+    }
+
+    .mood-btn__desc {
+        display: none; /* açıklama gizlenir: kart kısalır */
+    }
+
+    .console__head {
+        flex-direction: column; /* başlık ve rozetler alt alta */
+        align-items: flex-start; /* başlık ve rozetler sola yaslanır */
+        gap: 12px; /* başlık bloğu ile rozetler arası */
+    }
+
+    .why-strip__list {
+        grid-template-columns: 1fr; /* gerekçeler tek sütun */
+        gap: 12px; /* gerekçeler arası sıkı */
+    }
+
+    .site-header__inner {
+        gap: 12px; /* header içi boşluk daralır */
+    }
+
+    .admin-link span {
+        display: none; /* mobilde admin düğmesi sadece ikon */
+    }
+
+    .admin-link {
+        padding: 10px; /* ikon-only düğme: kare dokunma alanı */
+    }
+
+    .site-footer__top {
+        grid-template-columns: 1fr; /* footer tek sütun */
+        gap: 24px; /* footer sütunları arası */
+    }
+
+    .site-footer__bottom {
+        flex-direction: column; /* telif ve bağlantılar alt alta */
+        align-items: flex-start; /* telif ve bağlantılar sola yaslanır */
+    }
+
+    .chips {
+        flex-wrap: nowrap; /* çipler tek satırda kalsın */
+        overflow-x: auto; /* yatay kaydırma: sarmak yerine kaydır */
+        padding-bottom: 4px; /* kaydırma çubuğuna yer */
+        scrollbar-width: thin; /* ince çubuk: az yer kaplar */
+        -webkit-overflow-scrolling: touch; /* iOS'ta momentumlu kaydırma */
+    }
+
+    .chip {
+        flex: none; /* kaydırmada çipler sıkışmaz */
+    }
+}
+
+/* Çok dar telefonlar (≤380 px): iki filtre düğmesi yan yana sığmıyor,
+   alt alta tam genişliğe geçiyoruz. Taşma yerine sakin bir yığın. */
+@media (max-width: 380px) {
+    .filter-block--inline {
+        grid-template-columns: 1fr; /* düğmeler alt alta */
+        justify-items: stretch; /* her düğme tam genişlik */
+    }
+
+    .near-toggle {
+        justify-content: center; /* ikon+metin ortalanır: tam genişlikte dengeli */
+    }
+}
+
+/* --------------------------- ERİŞİLEBİLİRLİK --------------------------- */
+/* Hareket hassasiyeti olan kullanıcılar için animasyonlar sıfıra indirilir
+   (!important gerekir: bileşenler kendi sürelerini tanımlıyor). */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto; /* yumuşak kaydırma kapatılır */
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important; /* animasyon anlık biter: görsel sıçrama olmaz */
+        animation-iteration-count: 1 !important; /* sonsuz döngüler tekrarlamaz */
+        transition-duration: 0.001ms !important; /* geçişler de anlık */
+    }
+}
+
+/* Canlı veri nabzı: halka genişleyip söner */
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mint) 55%, transparent); } /* başlangıç: noktanın dibinde %55 mint halka */
+    70% { box-shadow: 0 0 0 9px transparent; } /* genişleme biterken tamamen şeffaf */
+    100% { box-shadow: 0 0 0 0 transparent; } /* sıfıra döner: döngü dikişsiz */
+}
+
+/* Yükleniyor göstergesi için sürekli dönüş */
+@keyframes spin {
+    to { transform: rotate(360deg); } /* tam tur: süresiz döngüde kesintisiz */
+}
+
+/* Posterin yumuşak süzülmesi (dekoratif) */
+@keyframes floatY {
+    0%, 100% { translate: 0 0; } /* başlangıç/bitiş: yerinde */
+    50% { translate: 0 -12px; } /* ortada 12px yukarı: nefes alma hissi */
+}

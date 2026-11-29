@@ -1,0 +1,28 @@
+# ============================================================================
+#  .gitignore  —  SÜRÜM KONTROLÜNE GİRMEMESİ GEREKEN DOSYALAR
+# ============================================================================
+#  Veritabanı, yüklenen fotoğraflar ve işletim sistemi artıkları repoya
+#  eklenmemeli. Boş klasör yapısını korumak için .gitkeep dosyaları tutulur.
+# ============================================================================
+
+# SQLite veritabanı ve geçici dosyaları
+storage/*
+!storage/.gitkeep
+
+# Kullanıcıların yüklediği fotoğraflar
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+
+# Günlükler
+*.log
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editör / IDE klasörleri
+.idea/
+.vscode/
+*.swp

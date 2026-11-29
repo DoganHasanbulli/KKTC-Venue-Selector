@@ -1,0 +1,39 @@
+# ============================================================================
+#  public/uploads/.htaccess  —  YÜKLENEN DOSYALAR İÇİN GÜVENLİK
+# ============================================================================
+#  Bu klasör yalnızca görsel barındırır. Bir saldırgan .php yüklemeyi
+#  başarsa bile Apache burada PHP çalıştırmamalıdır.
+#
+#  Not: Apache 2.4+ varsayılan olarak mod_php'yi kullanır; aşağıdaki
+#  yönergeler hem eski (2.2) hem yeni (2.4) sözdizimini kapsar.
+# ============================================================================
+
+# PHP çalıştırmayı tamamen kapat (mod_php).
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# PHP dosyalarına erişimi reddet (FastCGI / FPM dahil).
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|php8|phar|pl|py|cgi|sh|asp|aspx|jsp)$">
+    Require all denied
+</FilesMatch>
+
+# Sadece görsel uzantılarına izin ver; diğerlerini engelle.
+<FilesMatch "\.(?!jpe?g$|png$|webp$|gif$|avif$|svg$)[^.]*$">
+    Require all denied
+</FilesMatch>
+
+# MIME türünü uzantıdan bağımsız olarak sabitle (tarayıcı yorumlamasın).
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+</IfModule>
+
+# Dizin listelemeyi kapat.
+Options -Indexes -ExecCGI
